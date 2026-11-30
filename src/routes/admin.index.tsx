@@ -8,7 +8,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { getStaff } from "@/lib/admin-auth";
 import { saveIrFile } from "@/lib/ir-files.functions";
 import { BOARD_COMMITTEES_SECTION, CONTACTS_SECTION } from "@/lib/admin-modules";
-import { IR_BUCKET, IR_SECTIONS, STORAGE_PREFIX, rollingFyLabels, type IrContact, type IrDocumentRow } from "@/lib/investor-relations";
+import { FAMILIARIZATION_SECTION, IR_BUCKET, IR_SECTIONS, STORAGE_PREFIX, permitsTextOnly, rollingFyLabels, type IrContact, type IrDocumentRow } from "@/lib/investor-relations";
+import { RichField } from "@/components/admin/RichField";
 import logo from "@/assets/ramky-infra-logo.png.asset.json";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { AdminDialog, FieldError, FileDropzone, FormSection, adminSelect } from "@/components/admin/AdminDialog";
@@ -22,6 +23,15 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 
 export const Route = createFileRoute("/admin/")({
   ssr: false,
+  head: () => ({ meta: [
+    { title: "Content Administration | Ramky Infrastructure" },
+    { name: "description", content: "Manage Ramky Infrastructure investor documents and website content." },
+    { property: "og:title", content: "Content Administration | Ramky Infrastructure" },
+    { property: "og:description", content: "Manage Ramky Infrastructure investor documents and website content." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+    { name: "robots", content: "noindex, nofollow" },
+  ] }),
   validateSearch: z.object({ section: z.string().optional() }),
   beforeLoad: async () => {
     const staff = await getStaff();
@@ -142,6 +152,7 @@ function IconAction({ label, onClick, children, danger }: { label: string; onCli
 type Draft = Omit<IrDocumentRow, "id" | "sort_order"> & { id?: string };
 
 function DocumentsManager({ sectionKey }: { sectionKey: string }) {
+  const familiarization = sectionKey === FAMILIARIZATION_SECTION;
   const meta = IR_SECTIONS.find((s) => s.key === sectionKey) ?? IR_SECTIONS[0]!;
   const qc = useQueryClient();
   const [editing, setEditing] = useState<Draft | null>(null);
@@ -188,7 +199,7 @@ function DocumentsManager({ sectionKey }: { sectionKey: string }) {
   return (
     <div className="flex flex-col">
       <PageHeader eyebrow={`Investors · ${meta.categoryLabel}`} title={meta.label} desc={`${docs.length} documents · ${liveCount} live · ${docs.length - liveCount} draft`}
-        action={<Button onClick={() => setEditing(blank)} className="admin-accent hover:bg-transparent h-10 border-0 px-5 shadow-md hover:opacity-90"><Plus className="size-4" /> Upload document</Button>} />
+        action={<Button onClick={() => setEditing(blank)} className="admin-accent hover:bg-transparent h-10 border-0 px-5 shadow-md hover:opacity-90"><Plus className="size-4" /> {familiarization ? "Add content" : "Upload document"}</Button>} />
 
       <div className="flex flex-col rounded-xl border border-border bg-background shadow-[var(--shadow-card)]">
         <div className="flex shrink-0 flex-wrap items-center gap-3 border-b border-border p-3">
@@ -209,7 +220,7 @@ function DocumentsManager({ sectionKey }: { sectionKey: string }) {
             <tbody className="divide-y divide-border">
               {isLoading && <tr><td colSpan={6} className="px-5 py-10 text-center text-muted-foreground">Loading…</td></tr>}
               {!isLoading && filtered.length === 0 && (
-                <tr><td colSpan={6} className="px-5 py-14 text-center"><FileUp className="mx-auto size-10 text-muted-foreground/50" /><p className="mt-2 font-medium">No documents found</p><p className="text-sm text-muted-foreground">Click "Upload document" to add one.</p></td></tr>
+                <tr><td colSpan={6} className="px-5 py-14 text-center"><FileUp className="mx-auto size-10 text-muted-foreground/50" /><p className="mt-2 font-medium">No documents found</p><p className="text-sm text-muted-foreground">{familiarization ? 'Click "Add content" to add an entry.' : 'Click "Upload document" to add one.'}</p></td></tr>
               )}
               {filtered.map((d) => (
                 <tr key={d.id} className="transition-colors hover:bg-surface/60">
@@ -225,7 +236,7 @@ function DocumentsManager({ sectionKey }: { sectionKey: string }) {
                   <td className="px-4 py-3"><Switch checked={d.published} onCheckedChange={() => togglePublish.mutate(d)} aria-label="Published" /></td>
                   <td className="px-5 py-3">
                     <div className="flex justify-end gap-1">
-                      <IconAction label="View file" onClick={() => openDoc(d.url)}><Eye className="size-4" /></IconAction>
+                      {d.url && <IconAction label="View file" onClick={() => openDoc(d.url)}><Eye className="size-4" /></IconAction>}
                       <IconAction label="Edit" onClick={() => setEditing(d)}><Pencil className="size-4" /></IconAction>
                       <IconAction label="Delete" danger onClick={async () => { if (await confirmDelete(`Delete "${d.title}"?`)) remove.mutate(d); }}><Trash2 className="size-4" /></IconAction>
                     </div>
@@ -249,6 +260,7 @@ async function openDoc(url: string) {
 }
 
 function DocDialog({ draft, sectionLabel, layout, onClose, onSaved }: { draft: Draft; sectionLabel: string; layout: string; onClose: () => void; onSaved: () => void }) {
+  const familiarization = draft.section_key === FAMILIARIZATION_SECTION;
   const [d, setD] = useState<Draft>(draft);
   const [file, setFile] = useState<File | null>(null);
   const [saving, setSaving] = useState(false);
@@ -259,10 +271,11 @@ function DocDialog({ draft, sectionLabel, layout, onClose, onSaved }: { draft: D
   async function save(e: React.FormEvent) {
     e.preventDefault();
     const errs: Partial<Record<"title" | "doc_date" | "file", string>> = {};
+    if (familiarization && !d.title.trim()) errs.title = "Please enter a title";
     if (!d.doc_date) errs.doc_date = "Please choose a date";
     const isPageLink = d.url.trim().startsWith("/") || /^na$/i.test(d.url.trim());
-    if (!file && !d.url.trim()) errs.file = "Upload a file or paste a link";
-    else if (!file && !isPageLink && !d.url.startsWith(STORAGE_PREFIX) && !/^https?:\/\//.test(d.url)) errs.file = "Link must start with https://, or / for a page on this website";
+    if (!file && !d.url.trim() && !permitsTextOnly(d.section_key, d.description)) errs.file = familiarization ? "Enter text, upload a file, or paste a link" : "Upload a file or paste a link";
+    else if (!file && d.url.trim() && !isPageLink && !d.url.startsWith(STORAGE_PREFIX) && !/^https?:\/\//.test(d.url)) errs.file = "Link must start with https://, or / for a page on this website";
     if (file && file.size > 50 * 1048576) errs.file = "File must be 50 MB or smaller";
     setErrors(errs);
     if (Object.keys(errs).length) return;
@@ -289,8 +302,8 @@ function DocDialog({ draft, sectionLabel, layout, onClose, onSaved }: { draft: D
   }
 
   return (
-    <AdminDialog wide icon={FileUp} title={d.id ? "Edit document" : "Upload document"} subtitle={sectionLabel} onClose={onClose}
-      footer={<><Button type="button" variant="outline" onClick={onClose}>Cancel</Button><Button type="submit" form="doc-form" disabled={saving} className="admin-accent hover:bg-transparent border-0 px-6 hover:opacity-90">{saving ? "Saving…" : d.id ? "Save changes" : "Upload"}</Button></>}>
+    <AdminDialog wide icon={FileUp} title={familiarization ? (d.id ? "Edit content" : "Add content") : d.id ? "Edit document" : "Upload document"} subtitle={sectionLabel} onClose={onClose}
+      footer={<><Button type="button" variant="outline" onClick={onClose}>Cancel</Button><Button type="submit" form="doc-form" disabled={saving} className="admin-accent hover:bg-transparent border-0 px-6 hover:opacity-90">{saving ? "Saving…" : d.id ? "Save changes" : familiarization ? "Save" : "Upload"}</Button></>}>
       <form id="doc-form" onSubmit={save} noValidate>
         <FormSection title="Details">
           <div><Label>Title</Label><Input value={d.title} placeholder="e.g. Financial Results – Q1 FY 2026–27" onChange={(e) => set("title", e.target.value)} className="mt-1.5 h-10" aria-invalid={!!errors.title} /><FieldError msg={errors.title} /></div>
@@ -298,7 +311,7 @@ function DocDialog({ draft, sectionLabel, layout, onClose, onSaved }: { draft: D
             <div><Label>Document type</Label><Input placeholder="e.g. Financial Results" value={d.doc_type} onChange={(e) => set("doc_type", e.target.value)} className="mt-1.5 h-10" /></div>
             <div><Label>Date</Label><Input type="date" value={d.doc_date} onChange={(e) => set("doc_date", e.target.value)} className="mt-1.5 h-10" /><FieldError msg={errors.doc_date} /></div>
           </div>
-          <div><Label>Description</Label><Textarea rows={2} placeholder="Optional short note" value={d.description ?? ""} onChange={(e) => set("description", blankToNull(e.target.value))} className="mt-1.5" /></div>
+          {familiarization ? <RichField label="Text" long max={50000} value={d.description ?? ""} onChange={(value) => set("description", blankToNull(value))} /> : <div><Label>Description</Label><Textarea rows={2} placeholder="Optional short note" value={d.description ?? ""} onChange={(e) => set("description", blankToNull(e.target.value))} className="mt-1.5" /></div>}
         </FormSection>
         <FormSection title={layout === "repository" ? "Classification" : "Period"}>
           {layout !== "repository" ? (

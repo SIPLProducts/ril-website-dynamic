@@ -1,6 +1,15 @@
 // Investor Relations content model. All data here is SAMPLE content shaped so a
 // future admin panel can supply the same structure (categories → sub-tabs → documents).
 
+import { plainText } from "@/lib/strength-style";
+
+export const FAMILIARIZATION_SECTION = "corporate-governance/familiarization-program";
+
+/** Only this content section permits a meaningful text entry without an attachment. */
+export function permitsTextOnly(sectionKey: string, description: string | null) {
+  return sectionKey === FAMILIARIZATION_SECTION && Boolean(plainText(description ?? "").trim());
+}
+
 export type IrDocument = {
   id: string;
   title: string;
@@ -151,6 +160,7 @@ export const IR_CATEGORIES: IrCategory[] = [
         doc({ title: "Dividend Distribution Policy", type: "Policy", date: "2023-05-25" }),
       ]),
       yearWise("cg-report", "CG Report", [...yearly(["Corporate Governance Report"], "Q2", 9), ...yearly(["Corporate Governance Report"], "Q1", 6)]),
+      asNeeded("familiarization-program", "Familiarization Program", []),
     ],
   },
   {

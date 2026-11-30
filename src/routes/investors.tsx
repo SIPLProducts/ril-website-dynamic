@@ -247,13 +247,13 @@ function Repository({ tab, onView }: { tab: IrSubTab; onView: (d: IrDocument) =>
         </div>
       )}
       {filtered.length === 0 ? <Empty /> : (
-        <div className="overflow-hidden rounded-sm border border-border bg-background"><DocList docs={filtered} onView={onView} detailed /></div>
+        <div className="overflow-hidden rounded-sm border border-border bg-background"><DocList docs={filtered} onView={onView} detailed familiarization={tab.slug === "familiarization-program"} /></div>
       )}
     </div>
   );
 }
 
-function DocList({ docs, onView, detailed }: { docs: IrDocument[]; onView: (d: IrDocument) => void; detailed?: boolean }) {
+function DocList({ docs, onView, detailed, familiarization = false }: { docs: IrDocument[]; onView: (d: IrDocument) => void; detailed?: boolean; familiarization?: boolean }) {
   return (
     <ul className="divide-y divide-border">
       {docs.map((d) => (
@@ -267,7 +267,7 @@ function DocList({ docs, onView, detailed }: { docs: IrDocument[]; onView: (d: I
               {d.version && <span>Version {d.version}</span>}
               <span>{fmt(d.date)}</span>
             </p>
-            {detailed && d.description && <p className="mt-1 text-sm text-muted-foreground">{d.description}</p>}
+            {detailed && d.description && (familiarization ? <Formatted as="div" text={d.description} className="mt-2 whitespace-pre-line break-words text-sm leading-relaxed text-muted-foreground" /> : <p className="mt-1 text-sm text-muted-foreground">{d.description}</p>)}
             {/composition of board committees/i.test(d.title) && <BoardCommittees onView={onView} base={d} />}
           </div>
           <div className="flex shrink-0 gap-2 sm:self-start">
@@ -284,7 +284,7 @@ function DocList({ docs, onView, detailed }: { docs: IrDocument[]; onView: (d: I
                   Open <ArrowRight className="size-3.5" />
                 </a>
               );
-              const t = linkTarget(d.title);
+              const t = familiarization ? null : linkTarget(d.title);
               return t ? (
                 <Link to="/investors" search={{ cat: t[0], sub: t[1] }} className="inline-flex items-center gap-1.5 rounded-sm bg-brand-blue px-3 py-1.5 text-xs font-semibold text-primary-foreground hover:opacity-90">
                   Open <ArrowRight className="size-3.5" />

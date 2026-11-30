@@ -1,4 +1,5 @@
 # Roadmap
+- [x] Add Familiarization Program under Corporate Governance with admin text/files and publishing; verified text-only save, attachment retrieval, publish/unpublish, and mobile display as temporary staff; removed test content.
 - [x] Restore Journey staircase layout from image-2 and verify desktop/mobile
 - [x] Confirm admin provision to add a photo to each Journey milestone (Home Page → Our Journey)
 - [x] Extend image shape, fit, size and resolution controls to other admin photo uploads; preserve unchanged layouts
