@@ -36,17 +36,17 @@ describe("Regulation 46 direct policy destinations", () => {
 
   it("never substitutes an unpublished or unrelated policy", () => {
     expect(resolveRegulation46Policy(document("Whistle Blower Policy"), [{ ...document("Whistle Blower Policy", "storage:private.pdf"), published: false }, document("Dividend Distribution Policy", "storage:dividend.pdf")]))
-      .toEqual({ kind: "unavailable" });
+      .toEqual({ kind: "page", url: "/investors?cat=corporate-governance&sub=policies" });
   });
 
   it("does not guess that remuneration policy is non-executive payment criteria", () => {
     expect(resolveRegulation46Policy(document("Criteria of making payments to non-executive directors"), [document("Nomination & Remuneration Policy", "storage:remuneration.pdf")]))
-      .toEqual({ kind: "unavailable" });
+      .toEqual({ kind: "page", url: "/investors?cat=corporate-governance&sub=policies" });
   });
 
   it("does not substitute event materiality policy for authorized officials' contact details", () => {
     expect(resolveRegulation46Policy(document("Contact details of key managerial personnel authorized for determining materiality of events"), [document("Policy for Determination of Material Events", "storage:materiality.pdf")]))
-      .toEqual({ kind: "unavailable" });
+      .toEqual({ kind: "page", url: "/investors?cat=corporate-governance&sub=policies" });
   });
 
   it("rejects seeded sample PDFs and page links", () => {
@@ -57,6 +57,21 @@ describe("Regulation 46 direct policy destinations", () => {
   it("normalizes legacy self-hosted file URLs to the current address", () => {
     expect(resolveRegulation46Policy(document("Whistle Blower Policy", "https://ril.siplproducts.com/files/policies/whistle.pdf"), []))
       .toEqual({ kind: "pdf", url: "/files/policies/whistle.pdf" });
+  });
+
+  it("restores the Independent Directors terms link to Policies without a genuine PDF", () => {
+    expect(resolveRegulation46Policy(document("Terms and conditions of appointment of the Independent Directors"), [document("Terms of Appointment of Independent Directors", "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf")]))
+      .toEqual({ kind: "page", url: "/investors?cat=corporate-governance&sub=policies" });
+  });
+
+  it("keeps absolute configured policy navigation on the current website address", () => {
+    expect(resolveRegulation46Policy(document("Dividend Distribution Policy", "https://ril.siplproducts.com/investors?cat=corporate-governance&sub=policies"), []))
+      .toEqual({ kind: "page", url: "/investors?cat=corporate-governance&sub=policies" });
+  });
+
+  it.each(["", "NA", "javascript:alert(1)", "//example.com/policies", "/\\example.com/policies", "storage:missing.pdf"])("does not invent navigation for %s", (url) => {
+    const result = resolveRegulation46Policy(document("Dividend Distribution Policy", url), []);
+    expect(result.kind).toBe(url.startsWith("storage:") ? "pdf" : "unavailable");
   });
 
   it("keeps non-policy disclosures outside the policy resolver", () => {

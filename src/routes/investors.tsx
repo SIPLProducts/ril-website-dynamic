@@ -282,6 +282,11 @@ function DocList({ docs, onView, detailed, familiarization = false, regulation46
                     <a href={policy.url} aria-label={`View ${d.title}`}><Eye className="size-3.5" /> View</a>
                   </Button>
                 );
+                if (policy.kind === "page") return (
+                  <Button asChild size="sm" className="rounded-sm bg-brand-blue text-primary-foreground hover:bg-brand-blue/90">
+                    <a href={policy.url} aria-label={`Open ${d.title}`}>Open <ArrowRight className="size-3.5" /></a>
+                  </Button>
+                );
                 if (policy.kind === "unavailable") return <span className="text-xs font-semibold text-muted-foreground">PDF unavailable</span>;
               }
               if (/^board composition$/i.test(d.title.trim())) return (

@@ -43,6 +43,7 @@ function pdfReference(value: string): string | null {
 export type Regulation46Policy =
   | { kind: "not-policy" }
   | { kind: "unavailable" }
+  | { kind: "page"; url: string }
   | { kind: "pdf"; url: string };
 
 /** Explicit Regulation 46 uploads win; otherwise reuse the latest published matching policy. */
@@ -56,6 +57,13 @@ export function resolveRegulation46Policy(document: IrDocument, policies: IrDocu
   for (const policy of matches) {
     const url = pdfReference(policy.url);
     if (url) return { kind: "pdf", url };
+  }
+  // Preserve the disclosure's configured same-site destination when no real PDF exists.
+  const reference = document.url.trim();
+  const absolute = reference.match(/^https?:\/\/(?:38\.31\.132\.10|10\.200\.1\.8|ril\.siplproducts\.com)(\/[^\s]*)?$/i);
+  const page = absolute ? (absolute[1] || "/") : reference;
+  if (page.startsWith("/") && !page.startsWith("//") && !page.startsWith("/files/") && !/[\\\s]/.test(page)) {
+    return { kind: "page", url: page };
   }
   return { kind: "unavailable" };
 }
