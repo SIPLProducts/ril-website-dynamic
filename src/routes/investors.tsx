@@ -308,6 +308,7 @@ const LINKS: [RegExp, string, string][] = [
   [/credit rating/i, "shareholders-information", "credit-rating"],
   [/investor grievance|contact details/i, "shareholders-information", "investor-contacts"],
   [/analyst|institutional investor|earnings call/i, "shareholders-information", "investor-calls"],
+  [/terms.*independent director/i, "corporate-governance", "policies"],
   [/familiari[sz]ation|independent director/i, "corporate-governance", "board-and-committees"],
   [/details of business/i, "financials", "quarterly-results"],
 ];

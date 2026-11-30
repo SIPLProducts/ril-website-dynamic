@@ -1,0 +1,1 @@
+UPDATE public.ir_documents SET url='/investors?cat=corporate-governance&sub=policies' WHERE section_key='shareholders-information/regulation-46' AND title='Terms and conditions of appointment of the Independent Directors';
