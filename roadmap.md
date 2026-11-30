@@ -1,4 +1,5 @@
 # Roadmap
+- [x] Replace expanded Board Committee blocks with compact collapsible rows; all five open/close with keyboard access on desktop/mobile, no overflow or browser errors, and 30 investor regression tests pass.
 - [x] Make Terms of Appointment of Independent Directors open its document from Corporate Governance Policies instead of re-linking the same page, while Regulation 46 keeps navigating to Policies; 4 new cross-link tests, 171 total tests pass, both flows verified in the browser.
 - [x] Restore configured Regulation 46 page links when genuine PDFs are unavailable; 30 regression tests pass, Terms opens Policies in the browser, direct Whistle Blower PDF remains intact, and no unavailable labels or browser errors remain in Regulation 46.
 - [x] Apply the reference design to all five Board Committees with always-visible member grids; desktop/tablet/mobile checked with 21 members preserved, no overflow or browser errors, and 22 investor regression tests passing.

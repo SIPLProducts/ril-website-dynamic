@@ -13,6 +13,7 @@ import { resolveIn, rollingFyLabels, withDocuments, type IrContact, type IrDocum
 import { irDataQuery } from "@/lib/ir-data.functions";
 import { publishedFileUrl } from "@/lib/file-url";
 import { Button } from "@/components/ui/button";
+import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@/components/ui/accordion";
 import { resolveRegulation46Policy } from "@/lib/regulation46-policy";
 
 const TITLE = "Investor Relations | Ramky Infrastructure";
@@ -402,22 +403,22 @@ function BoardCommittees({ onView, base }: { onView: (d: IrDocument) => void; ba
     return data ?? [];
   } });
   if (!data.length) return null;
-  return <ul aria-label="Board committees" className="mt-6 space-y-8">{data.map((c) => <CommitteeCard key={c.id} title={c.title} details={c.body} url={publishedFileUrl(c.url)} onView={(url) => onView({ ...base, id: c.id, title: c.title.replace(/<[^>]*>/g, ""), url })} />)}</ul>;
+  return <Accordion type="single" collapsible aria-label="Board committees" className="mt-5 w-full min-w-0">{data.map((c) => <CommitteeCard key={c.id} id={c.id} title={c.title} details={c.body} url={publishedFileUrl(c.url)} onView={(url) => onView({ ...base, id: c.id, title: c.title.replace(/<[^>]*>/g, ""), url })} />)}</Accordion>;
 }
 
-function CommitteeCard({ title, details, url, onView }: { title: string; details: string; url: string | null; onView: (url: string) => void }) {
+function CommitteeCard({ id, title, details, url, onView }: { id: string; title: string; details: string; url: string | null; onView: (url: string) => void }) {
   const lines = details.split(/\n+/).filter((l) => l.trim());
   return (
-    <li className="border-b border-border pb-8 last:border-b-0 last:pb-2">
-      <header className="committee-header relative flex items-center gap-4 overflow-hidden py-6 sm:gap-6 sm:py-8">
-        <span className="relative flex size-14 shrink-0 items-center justify-center rounded-full bg-brand-orange/10 text-brand-orange sm:size-20" aria-hidden="true">
-          <Scale className="size-8 sm:size-11" strokeWidth={1.8} />
+    <AccordionItem value={id} className="min-w-0 border-border last:border-b-0">
+      <AccordionTrigger className="gap-3 py-4 text-committee-heading hover:no-underline hover:text-brand-blue focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue/30 [&>svg]:text-brand-blue">
+        <span className="flex min-w-0 flex-1 items-center gap-3 sm:gap-4">
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-brand-orange/10 text-brand-orange" aria-hidden="true">
+            <Scale className="size-6" strokeWidth={1.8} />
+          </span>
+          <span className="min-w-0 break-words font-display text-base font-semibold leading-snug sm:text-lg">{title.replace(/<[^>]*>/g, "")}</span>
         </span>
-        <div className="relative min-w-0 border-l border-border pl-4 sm:pl-6">
-          <h3 className="break-words text-xl font-bold leading-tight tracking-normal text-committee-heading sm:text-2xl lg:text-3xl"><Formatted text={title} /></h3>
-          <span aria-hidden="true" className="mt-4 block h-1 w-24 rounded-full bg-brand-orange" />
-        </div>
-      </header>
+      </AccordionTrigger>
+      <AccordionContent className="pb-5 pt-1 motion-reduce:transition-none">
       {isHtml(details) ? <Formatted as="div" text={details} className="break-words text-sm leading-relaxed text-foreground" /> : lines.length === 0 ? (url ? null : <p className="text-sm italic text-muted-foreground">Committee details will be updated soon.</p>) : (
         <ul className="grid gap-3 md:grid-cols-2 sm:gap-4">
           {lines.map((line, i) => {
@@ -437,6 +438,7 @@ function CommitteeCard({ title, details, url, onView }: { title: string; details
         </ul>
       )}
       {url && <Button type="button" variant="outline" size="sm" onClick={() => onView(url)} className="mt-5 border-brand-blue text-brand-blue"><Eye className="size-3.5" /> View document</Button>}
-    </li>
+      </AccordionContent>
+    </AccordionItem>
   );
 }
