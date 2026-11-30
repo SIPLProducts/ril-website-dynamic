@@ -131,7 +131,7 @@ function InvestorsPage() {
           </div>
 
           <section className="mt-8" key={`${category.slug}-${subTab.slug}-${leaf.slug}`}>
-            {leaf.layout === "contacts" ? <Contacts contacts={data.contacts} /> : leaf.layout === "repository" ? <Repository tab={leaf} onView={setViewing} policies={policies} /> : <YearWise tab={leaf} onView={setViewing} />}
+            {leaf.layout === "contacts" ? <Contacts contacts={data.contacts} /> : leaf.layout === "repository" ? <Repository tab={leaf} onView={setViewing} policies={policies} current={{ cat: category.slug, sub: leaf.slug }} /> : <YearWise tab={leaf} onView={setViewing} />}
           </section>
                   </div>
       </main>
@@ -220,7 +220,7 @@ function YearWise({ tab, onView }: { tab: IrSubTab; onView: (d: IrDocument) => v
   );
 }
 
-function Repository({ tab, onView, policies }: { tab: IrSubTab; onView: (d: IrDocument) => void; policies: IrDocument[] }) {
+function Repository({ tab, onView, policies, current }: { tab: IrSubTab; onView: (d: IrDocument) => void; policies: IrDocument[]; current: { cat: string; sub: string } }) {
   const docs = tab.documents.filter((d) => d.published);
   const categories = uniq(docs.map((d) => d.category));
   const years = uniq(docs.map((d) => d.date.slice(0, 4))).sort().reverse();
@@ -250,13 +250,13 @@ function Repository({ tab, onView, policies }: { tab: IrSubTab; onView: (d: IrDo
         </div>
       )}
       {filtered.length === 0 ? <Empty /> : (
-        <div className="overflow-hidden rounded-sm border border-border bg-background"><DocList docs={filtered} onView={onView} detailed familiarization={tab.slug === "familiarization-program"} regulation46={tab.slug === "regulation-46"} policies={policies} /></div>
+        <div className="overflow-hidden rounded-sm border border-border bg-background"><DocList docs={filtered} onView={onView} detailed familiarization={tab.slug === "familiarization-program"} regulation46={tab.slug === "regulation-46"} policies={policies} current={current} /></div>
       )}
     </div>
   );
 }
 
-function DocList({ docs, onView, detailed, familiarization = false, regulation46 = false, policies = [] }: { docs: IrDocument[]; onView: (d: IrDocument) => void; detailed?: boolean; familiarization?: boolean; regulation46?: boolean; policies?: IrDocument[] }) {
+function DocList({ docs, onView, detailed, familiarization = false, regulation46 = false, policies = [], current }: { docs: IrDocument[]; onView: (d: IrDocument) => void; detailed?: boolean; familiarization?: boolean; regulation46?: boolean; policies?: IrDocument[]; current?: { cat: string; sub: string } }) {
   return (
     <ul className="divide-y divide-border">
       {docs.map((d) => (
@@ -301,7 +301,7 @@ function DocList({ docs, onView, detailed, familiarization = false, regulation46
                   Open <ArrowRight className="size-3.5" />
                 </a>
               );
-              const t = familiarization ? null : linkTarget(d.title);
+              const t = familiarization ? null : crossPageTarget(d.title, current);
               return t ? (
                 <Link to="/investors" search={{ cat: t[0], sub: t[1] }} className="inline-flex items-center gap-1.5 rounded-sm bg-brand-blue px-3 py-1.5 text-xs font-semibold text-primary-foreground hover:opacity-90">
                   Open <ArrowRight className="size-3.5" />
@@ -325,8 +325,7 @@ const LINKS: [RegExp, string, string][] = [
   [/credit rating/i, "shareholders-information", "credit-rating"],
   [/investor grievance|contact details/i, "shareholders-information", "investor-contacts"],
   [/analyst|institutional investor|earnings call/i, "shareholders-information", "investor-calls"],
-  [/terms.*independent director/i, "corporate-governance", "policies"],
-  [/familiari[sz]ation|independent director/i, "corporate-governance", "board-and-committees"],
+  [/familiari[sz]ation/i, "corporate-governance", "board-and-committees"],
   [/details of business/i, "financials", "quarterly-results"],
 ];
 /** Admin-entered page links such as "/#businesses" or "/investors?cat=…" open on this site's own address. */
@@ -339,6 +338,13 @@ function internalPath(url: string) {
 function linkTarget(title: string) {
   const m = LINKS.find(([re]) => re.test(title));
   return m ? [m[1], m[2]] as const : null;
+}
+
+/** A card already sitting on the page its rule points at would render a dead button, so open the document instead. */
+export function crossPageTarget(title: string, current?: { cat: string; sub: string }) {
+  const t = linkTarget(title);
+  if (!t || !current) return t;
+  return t[0] === current.cat && t[1] === current.sub ? null : t;
 }
 
 function SearchBox({ value, onChange }: { value: string; onChange: (v: string) => void }) {
