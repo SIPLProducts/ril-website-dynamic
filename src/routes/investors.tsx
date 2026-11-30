@@ -2,7 +2,7 @@ import { Formatted } from "@/components/site/Formatted";
 import { isHtml } from "@/lib/strength-style";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
-import { ArrowRight, ChevronDown, ExternalLink, Eye, FileText, Search, X } from "lucide-react";
+import { ArrowRight, ChevronDown, ChevronLeft, ChevronRight, ExternalLink, Eye, FileText, Search, X } from "lucide-react";
 import { z } from "zod";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import { SiteFooter } from "@/components/site/SiteFooter";
@@ -15,6 +15,8 @@ import { publishedFileUrl } from "@/lib/file-url";
 import { Button } from "@/components/ui/button";
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@/components/ui/accordion";
 import { resolveRegulation46Policy } from "@/lib/regulation46-policy";
+import { disclosurePage } from "@/lib/investor-pagination";
+import { Pagination, PaginationContent, PaginationItem, PaginationEllipsis } from "@/components/ui/pagination";
 
 const TITLE = "Investor Relations | Ramky Infrastructure";
 const DESC = "Quarterly results, annual reports, general meetings, MOA & AOA, Regulation 46 disclosures and investor contacts of Ramky Infrastructure Limited.";
@@ -233,25 +235,51 @@ function Repository({ tab, onView, policies, current }: { tab: IrSubTab; onView:
     [docs, cat, year, q],
   );
   const showFilters = docs.length > 4;
+  const [page, setPage] = useState(1);
+  const regulation46 = tab.slug === "regulation-46";
+  const pagination = disclosurePage(filtered, page);
   return (
     <div>
       {showFilters && (
         <div className="mb-5 grid gap-3 rounded-sm border border-border bg-background p-4 sm:grid-cols-3">
-          <select className={selectCls} value={year} onChange={(e) => setYear(e.target.value)} aria-label="Year">
+          <select className={selectCls} value={year} onChange={(e) => { setYear(e.target.value); setPage(1); }} aria-label="Year">
             <option value="">All years</option>
             {years.map((y) => <option key={y}>{y}</option>)}
           </select>
           {categories.length > 0 && (
-            <select className={selectCls} value={cat} onChange={(e) => setCat(e.target.value)} aria-label="Disclosure category">
+            <select className={selectCls} value={cat} onChange={(e) => { setCat(e.target.value); setPage(1); }} aria-label="Disclosure category">
               <option value="">All categories</option>
               {categories.map((c) => <option key={c}>{c}</option>)}
             </select>
           )}
-          <SearchBox value={q} onChange={setQ} />
+          <SearchBox value={q} onChange={(value) => { setQ(value); setPage(1); }} />
         </div>
       )}
       {filtered.length === 0 ? <Empty /> : (
-        <div className="overflow-hidden rounded-sm border border-border bg-background"><DocList docs={filtered} onView={onView} detailed familiarization={tab.slug === "familiarization-program"} regulation46={tab.slug === "regulation-46"} policies={policies} current={current} /></div>
+        <div className="overflow-hidden rounded-sm border border-border bg-background"><DocList docs={regulation46 ? pagination.documents : filtered} onView={onView} detailed familiarization={tab.slug === "familiarization-program"} regulation46={regulation46} policies={policies} current={current} /></div>
+      )}
+      {regulation46 && filtered.length > 0 && (
+        <div className="mt-5 flex flex-col items-center gap-3">
+          <p role="status" className="text-xs text-muted-foreground">Showing {pagination.start}–{pagination.end} of {pagination.total} disclosures</p>
+          {pagination.totalPages > 1 && (
+            <Pagination aria-label="Regulation 46 pages">
+              <PaginationContent className="flex-wrap justify-center">
+                <PaginationItem>
+                  <Button type="button" variant="outline" size="icon" aria-label="Previous page" disabled={pagination.page === 1} onClick={() => setPage(pagination.page - 1)}><ChevronLeft className="size-4" /></Button>
+                </PaginationItem>
+                {pagination.pages.map((number, index) => (
+                  <PaginationItem key={number} className="flex items-center gap-1">
+                    {index > 0 && number - (pagination.pages[index - 1] ?? number) > 1 && <PaginationEllipsis />}
+                    <Button type="button" variant={number === pagination.page ? "default" : "ghost"} size="icon" aria-label={`Page ${number}`} aria-current={number === pagination.page ? "page" : undefined} onClick={() => setPage(number)}>{number}</Button>
+                  </PaginationItem>
+                ))}
+                <PaginationItem>
+                  <Button type="button" variant="outline" size="icon" aria-label="Next page" disabled={pagination.page === pagination.totalPages} onClick={() => setPage(pagination.page + 1)}><ChevronRight className="size-4" /></Button>
+                </PaginationItem>
+              </PaginationContent>
+            </Pagination>
+          )}
+        </div>
       )}
     </div>
   );
