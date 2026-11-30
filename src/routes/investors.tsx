@@ -12,6 +12,8 @@ import { Scale } from "lucide-react";
 import { resolveIn, rollingFyLabels, withDocuments, type IrContact, type IrDocument, type IrSubTab } from "@/lib/investor-relations";
 import { irDataQuery } from "@/lib/ir-data.functions";
 import { publishedFileUrl } from "@/lib/file-url";
+import { Button } from "@/components/ui/button";
+import { resolveRegulation46Policy } from "@/lib/regulation46-policy";
 
 const TITLE = "Investor Relations | Ramky Infrastructure";
 const DESC = "Quarterly results, annual reports, general meetings, MOA & AOA, Regulation 46 disclosures and investor contacts of Ramky Infrastructure Limited.";
@@ -43,6 +45,7 @@ function InvestorsPage() {
   const { data } = useSuspenseQuery(irDataQuery);
   const IR_CATEGORIES = useMemo(() => withDocuments(data.docs), [data.docs]);
   const { category, subTab, leaf } = resolveIn(IR_CATEGORIES, search.cat, search.sub, search.meet);
+  const policies = IR_CATEGORIES.find((c) => c.slug === "corporate-governance")?.subTabs.find((s) => s.slug === "policies")?.documents ?? [];
   const [viewing, setViewing] = useState<IrDocument | null>(null);
   const go = (cat: string, sub?: string, meet?: string) => navigate({ search: { cat, sub, meet }, resetScroll: false });
 
@@ -128,7 +131,7 @@ function InvestorsPage() {
           </div>
 
           <section className="mt-8" key={`${category.slug}-${subTab.slug}-${leaf.slug}`}>
-            {leaf.layout === "contacts" ? <Contacts contacts={data.contacts} /> : leaf.layout === "repository" ? <Repository tab={leaf} onView={setViewing} /> : <YearWise tab={leaf} onView={setViewing} />}
+            {leaf.layout === "contacts" ? <Contacts contacts={data.contacts} /> : leaf.layout === "repository" ? <Repository tab={leaf} onView={setViewing} policies={policies} /> : <YearWise tab={leaf} onView={setViewing} />}
           </section>
                   </div>
       </main>
@@ -217,7 +220,7 @@ function YearWise({ tab, onView }: { tab: IrSubTab; onView: (d: IrDocument) => v
   );
 }
 
-function Repository({ tab, onView }: { tab: IrSubTab; onView: (d: IrDocument) => void }) {
+function Repository({ tab, onView, policies }: { tab: IrSubTab; onView: (d: IrDocument) => void; policies: IrDocument[] }) {
   const docs = tab.documents.filter((d) => d.published);
   const categories = uniq(docs.map((d) => d.category));
   const years = uniq(docs.map((d) => d.date.slice(0, 4))).sort().reverse();
@@ -247,13 +250,13 @@ function Repository({ tab, onView }: { tab: IrSubTab; onView: (d: IrDocument) =>
         </div>
       )}
       {filtered.length === 0 ? <Empty /> : (
-        <div className="overflow-hidden rounded-sm border border-border bg-background"><DocList docs={filtered} onView={onView} detailed familiarization={tab.slug === "familiarization-program"} /></div>
+        <div className="overflow-hidden rounded-sm border border-border bg-background"><DocList docs={filtered} onView={onView} detailed familiarization={tab.slug === "familiarization-program"} regulation46={tab.slug === "regulation-46"} policies={policies} /></div>
       )}
     </div>
   );
 }
 
-function DocList({ docs, onView, detailed, familiarization = false }: { docs: IrDocument[]; onView: (d: IrDocument) => void; detailed?: boolean; familiarization?: boolean }) {
+function DocList({ docs, onView, detailed, familiarization = false, regulation46 = false, policies = [] }: { docs: IrDocument[]; onView: (d: IrDocument) => void; detailed?: boolean; familiarization?: boolean; regulation46?: boolean; policies?: IrDocument[] }) {
   return (
     <ul className="divide-y divide-border">
       {docs.map((d) => (
@@ -272,6 +275,15 @@ function DocList({ docs, onView, detailed, familiarization = false }: { docs: Ir
           </div>
           <div className="flex shrink-0 gap-2 sm:self-start">
             {!/composition of board committees/i.test(d.title) && (() => {
+              if (regulation46) {
+                const policy = resolveRegulation46Policy(d, policies);
+                if (policy.kind === "pdf") return (
+                  <Button asChild variant="outline" size="sm" className="rounded-sm border-brand-blue text-brand-blue hover:bg-brand-blue hover:text-primary-foreground">
+                    <a href={policy.url} aria-label={`View ${d.title}`}><Eye className="size-3.5" /> View</a>
+                  </Button>
+                );
+                if (policy.kind === "unavailable") return <span className="text-xs font-semibold text-muted-foreground">PDF unavailable</span>;
+              }
               if (/^board composition$/i.test(d.title.trim())) return (
                 <a href="/#board-of-directors" className="inline-flex items-center gap-1.5 rounded-sm bg-brand-blue px-3 py-1.5 text-xs font-semibold text-primary-foreground hover:opacity-90">
                   Open <ArrowRight className="size-3.5" />

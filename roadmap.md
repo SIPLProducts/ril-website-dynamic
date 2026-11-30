@@ -1,4 +1,6 @@
 # Roadmap
+- [x] Make Regulation 46 policy View actions navigate directly to matching PDFs, preserving other viewers; 36 tests pass and Whistle Blower PDF navigation verified on desktop with mobile layout checked.
+- [ ] Complete direct destinations for eight Regulation 46 policy entries — requires genuine matching PDFs from the client; current entries have sample documents or no matching uploaded file.
 - [x] Add Familiarization Program under Corporate Governance with admin text/files and publishing; verified text-only save, attachment retrieval, publish/unpublish, and mobile display as temporary staff; removed test content.
 - [x] Restore Journey staircase layout from image-2 and verify desktop/mobile
 - [x] Confirm admin provision to add a photo to each Journey milestone (Home Page → Our Journey)
