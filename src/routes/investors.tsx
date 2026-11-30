@@ -292,6 +292,23 @@ function DocList({ docs, onView, detailed, familiarization = false, regulation46
         <li key={d.id} className={`flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center ${/composition of board committees/i.test(d.title) ? "" : "transition-colors hover:bg-surface/60"}`}>
           {!/composition of board committees/i.test(d.title) && <FileText className="hidden size-8 shrink-0 text-brand-orange sm:block" strokeWidth={1.5} />}
           <div className="min-w-0 flex-1">
+            {/composition of board committees/i.test(d.title) ? (
+              <Accordion type="single" collapsible aria-label="Committee composition" className="w-full min-w-0">
+                <AccordionItem value={d.id} className="border-0">
+                  <AccordionTrigger className="gap-3 py-0 text-base font-medium text-foreground hover:no-underline hover:text-brand-blue focus-visible:ring-2 focus-visible:ring-ring">
+                    <span className="min-w-0 break-words">{d.title}</span>
+                  </AccordionTrigger>
+                  <p className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground">
+                    <span>{d.category ?? d.type}</span>
+                    <span>{fmt(d.date)}</span>
+                  </p>
+                  <AccordionContent className="pb-0 pt-3">
+                    {detailed && d.description && <p className="text-sm text-muted-foreground">{d.description}</p>}
+                    <BoardCommittees onView={onView} base={d} />
+                  </AccordionContent>
+                </AccordionItem>
+              </Accordion>
+            ) : <>
             <p className="font-medium text-foreground">{d.title}</p>
             <p className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground">
               <span>{d.category ?? d.type}</span>
@@ -300,7 +317,7 @@ function DocList({ docs, onView, detailed, familiarization = false, regulation46
               <span>{fmt(d.date)}</span>
             </p>
             {detailed && d.description && (familiarization ? <Formatted as="div" text={d.description} className="mt-2 whitespace-pre-line break-words text-sm leading-relaxed text-muted-foreground" /> : <p className="mt-1 text-sm text-muted-foreground">{d.description}</p>)}
-            {/composition of board committees/i.test(d.title) && <BoardCommittees onView={onView} base={d} />}
+            </>}
           </div>
           <div className="flex shrink-0 gap-2 sm:self-start">
             {!/composition of board committees/i.test(d.title) && (() => {
@@ -438,12 +455,12 @@ function CommitteeCard({ id, title, details, url, onView }: { id: string; title:
   const lines = details.split(/\n+/).filter((l) => l.trim());
   return (
     <AccordionItem value={id} className="min-w-0 border-border last:border-b-0">
-      <AccordionTrigger className="gap-3 py-4 text-committee-heading hover:no-underline hover:text-brand-blue focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue/30 [&>svg]:text-brand-blue">
+      <AccordionTrigger className="gap-3 py-3 text-foreground hover:no-underline hover:text-brand-blue focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue/30">
         <span className="flex min-w-0 flex-1 items-center gap-3 sm:gap-4">
-          <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-brand-orange/10 text-brand-orange" aria-hidden="true">
-            <Scale className="size-6" strokeWidth={1.8} />
+          <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-brand-orange/10 text-brand-orange" aria-hidden="true">
+            <Scale className="size-4" strokeWidth={1.8} />
           </span>
-          <span className="min-w-0 break-words font-display text-base font-semibold leading-snug sm:text-lg">{title.replace(/<[^>]*>/g, "")}</span>
+          <span className="min-w-0 break-words text-sm font-medium leading-snug sm:text-base">{title.replace(/<[^>]*>/g, "")}</span>
         </span>
       </AccordionTrigger>
       <AccordionContent className="pb-5 pt-1 motion-reduce:transition-none">
@@ -452,13 +469,13 @@ function CommitteeCard({ id, title, details, url, onView }: { id: string; title:
           {lines.map((line, i) => {
             const m = line.match(/^([^:]{1,40}):\s*(.+)$/);
             return (
-              <li key={i} className="flex min-w-0 items-center gap-3 rounded-lg border border-border bg-background p-4 sm:gap-4 sm:p-5">
-                <span aria-hidden="true" className="flex size-11 shrink-0 items-center justify-center rounded-full bg-brand-blue/10 text-brand-blue sm:size-14">
-                  <UserRound className="size-6 sm:size-8" strokeWidth={1.8} />
+              <li key={i} className="flex min-w-0 items-center gap-3 rounded-lg border border-border bg-background p-4">
+                <span aria-hidden="true" className="flex size-9 shrink-0 items-center justify-center rounded-full bg-brand-blue/10 text-brand-blue">
+                  <UserRound className="size-5" strokeWidth={1.8} />
                 </span>
                 <div className="min-w-0 flex-1 border-l-[3px] border-brand-orange pl-3 sm:pl-4">
-                  {m && <p className="text-sm leading-relaxed text-muted-foreground">{m[1]}</p>}
-                  <p className="break-words font-display text-base font-semibold leading-snug tracking-normal text-committee-heading sm:text-lg">{m ? m[2] : line}</p>
+                  {m && <p className="text-xs leading-relaxed text-muted-foreground">{m[1]}</p>}
+                  <p className="break-words text-sm font-medium leading-snug text-foreground sm:text-base">{m ? m[2] : line}</p>
                 </div>
               </li>
             );
