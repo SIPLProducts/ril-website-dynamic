@@ -8,7 +8,7 @@ import { SiteHeader } from "@/components/site/SiteHeader";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { Scale } from "lucide-react";
+import { Scale, UserRound } from "lucide-react";
 import { resolveIn, rollingFyLabels, withDocuments, type IrContact, type IrDocument, type IrSubTab } from "@/lib/investor-relations";
 import { irDataQuery } from "@/lib/ir-data.functions";
 import { publishedFileUrl } from "@/lib/file-url";
@@ -260,8 +260,8 @@ function DocList({ docs, onView, detailed, familiarization = false, regulation46
   return (
     <ul className="divide-y divide-border">
       {docs.map((d) => (
-        <li key={d.id} className="flex flex-col gap-3 px-5 py-4 transition-colors hover:bg-surface/60 sm:flex-row sm:items-center">
-          <FileText className="hidden size-8 shrink-0 text-brand-orange sm:block" strokeWidth={1.5} />
+        <li key={d.id} className={`flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center ${/composition of board committees/i.test(d.title) ? "" : "transition-colors hover:bg-surface/60"}`}>
+          {!/composition of board committees/i.test(d.title) && <FileText className="hidden size-8 shrink-0 text-brand-orange sm:block" strokeWidth={1.5} />}
           <div className="min-w-0 flex-1">
             <p className="font-medium text-foreground">{d.title}</p>
             <p className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground">
@@ -391,35 +391,41 @@ function BoardCommittees({ onView, base }: { onView: (d: IrDocument) => void; ba
     return data ?? [];
   } });
   if (!data.length) return null;
-  return <ul className="mt-4 grid gap-3 sm:grid-cols-2">{data.map((c) => <CommitteeCard key={c.id} title={c.title} details={c.body} url={publishedFileUrl(c.url)} onView={(url) => onView({ ...base, id: c.id, title: c.title.replace(/<[^>]*>/g, ""), url })} />)}</ul>;
+  return <ul aria-label="Board committees" className="mt-6 space-y-8">{data.map((c) => <CommitteeCard key={c.id} title={c.title} details={c.body} url={publishedFileUrl(c.url)} onView={(url) => onView({ ...base, id: c.id, title: c.title.replace(/<[^>]*>/g, ""), url })} />)}</ul>;
 }
 
 function CommitteeCard({ title, details, url, onView }: { title: string; details: string; url: string | null; onView: (url: string) => void }) {
-  const [open, setOpen] = useState(false);
   const lines = details.split(/\n+/).filter((l) => l.trim());
-  if (url && !lines.length) return (
-    <li className="flex items-center gap-3 rounded-sm border border-border bg-surface p-5 transition-shadow hover:shadow-lg">
-      <Scale className="size-5 shrink-0 text-brand-orange" aria-hidden="true" />
-      <span className="flex-1 font-display text-base font-semibold text-foreground"><Formatted text={title} /></span>
-      <button type="button" onClick={() => onView(url)} className="inline-flex items-center gap-1.5 rounded-sm border border-brand-blue px-3 py-1.5 text-xs font-semibold text-brand-blue hover:bg-brand-blue hover:text-primary-foreground"><Eye className="size-3.5" /> View</button>
-    </li>
-  );
   return (
-    <li className={`rounded-sm border bg-surface transition-shadow hover:shadow-lg ${open ? "border-brand-blue/40 sm:col-span-2" : "border-border"}`}>
-      <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className="flex w-full items-center gap-3 p-5 text-left">
-        <Scale className="size-5 shrink-0 text-brand-orange" aria-hidden="true" />
-        <span className="flex-1 font-display text-base font-semibold text-foreground"><Formatted text={title} /></span>
-        <ChevronDown className={`size-5 shrink-0 text-brand-blue transition-transform ${open ? "rotate-180" : ""}`} aria-hidden="true" />
-      </button>
-      {open && (
-        <div className="space-y-2 border-t border-border px-5 pb-5 pt-4 text-sm leading-relaxed text-muted-foreground">
-          {isHtml(details) ? <Formatted as="div" text={details} /> : lines.length === 0 ? <p className="italic">Committee details will be updated soon.</p> : lines.map((line, i) => {
-            const m = line.match(/^([^:]{1,40}):\s*(.+)$/);
-            return m ? <p key={i}><span className="font-semibold text-foreground">{m[1]}:</span> {m[2]}</p> : <p key={i}>{line}</p>;
-          })}
-          {url && <button type="button" onClick={() => onView(url)} className="mt-2 inline-flex items-center gap-1.5 rounded-sm border border-brand-blue px-3 py-1.5 text-xs font-semibold text-brand-blue hover:bg-brand-blue hover:text-primary-foreground"><Eye className="size-3.5" /> View document</button>}
+    <li className="border-b border-border pb-8 last:border-b-0 last:pb-2">
+      <header className="committee-header relative flex items-center gap-4 overflow-hidden py-6 sm:gap-6 sm:py-8">
+        <span className="relative flex size-14 shrink-0 items-center justify-center rounded-full bg-brand-orange/10 text-brand-orange sm:size-20" aria-hidden="true">
+          <Scale className="size-8 sm:size-11" strokeWidth={1.8} />
+        </span>
+        <div className="relative min-w-0 border-l border-border pl-4 sm:pl-6">
+          <h3 className="break-words text-xl font-bold leading-tight tracking-normal text-committee-heading sm:text-2xl lg:text-3xl"><Formatted text={title} /></h3>
+          <span aria-hidden="true" className="mt-4 block h-1 w-24 rounded-full bg-brand-orange" />
         </div>
+      </header>
+      {isHtml(details) ? <Formatted as="div" text={details} className="break-words text-sm leading-relaxed text-foreground" /> : lines.length === 0 ? (url ? null : <p className="text-sm italic text-muted-foreground">Committee details will be updated soon.</p>) : (
+        <ul className="grid gap-3 md:grid-cols-2 sm:gap-4">
+          {lines.map((line, i) => {
+            const m = line.match(/^([^:]{1,40}):\s*(.+)$/);
+            return (
+              <li key={i} className="flex min-w-0 items-center gap-3 rounded-lg border border-border bg-background p-4 sm:gap-4 sm:p-5">
+                <span aria-hidden="true" className="flex size-11 shrink-0 items-center justify-center rounded-full bg-brand-blue/10 text-brand-blue sm:size-14">
+                  <UserRound className="size-6 sm:size-8" strokeWidth={1.8} />
+                </span>
+                <div className="min-w-0 flex-1 border-l-[3px] border-brand-orange pl-3 sm:pl-4">
+                  {m && <p className="text-sm leading-relaxed text-muted-foreground">{m[1]}</p>}
+                  <p className="break-words font-display text-base font-semibold leading-snug tracking-normal text-committee-heading sm:text-lg">{m ? m[2] : line}</p>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
       )}
+      {url && <Button type="button" variant="outline" size="sm" onClick={() => onView(url)} className="mt-5 border-brand-blue text-brand-blue"><Eye className="size-3.5" /> View document</Button>}
     </li>
   );
 }

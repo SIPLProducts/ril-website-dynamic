@@ -1,4 +1,5 @@
 # Roadmap
+- [x] Apply the reference design to all five Board Committees with always-visible member grids; desktop/tablet/mobile checked with 21 members preserved, no overflow or browser errors, and 22 investor regression tests passing.
 - [x] Make Regulation 46 policy View actions navigate directly to matching PDFs, preserving other viewers; 36 tests pass and Whistle Blower PDF navigation verified on desktop with mobile layout checked.
 - [ ] Complete direct destinations for eight Regulation 46 policy entries — requires genuine matching PDFs from the client; current entries have sample documents or no matching uploaded file.
 - [x] Add Familiarization Program under Corporate Governance with admin text/files and publishing; verified text-only save, attachment retrieval, publish/unpublish, and mobile display as temporary staff; removed test content.

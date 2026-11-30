@@ -32,6 +32,7 @@
   --color-brand-orange: var(--brand-orange);
   --color-brand-green: var(--brand-green);
   --color-brand-blue: var(--brand-blue);
+  --color-committee-heading: var(--committee-heading);
   --color-ink: var(--ink);
   --color-ink-foreground: var(--ink-foreground);
   --color-sustainability-foreground: var(--sustainability-foreground);
@@ -100,6 +101,8 @@
   --brand-orange: oklch(0.7 0.17 47);
   --brand-green: oklch(0.62 0.16 152);
   --brand-blue: oklch(0.53 0.14 250);
+  --committee-heading: oklch(0.29 0.08 255);
+  --committee-arches: repeating-radial-gradient(circle at 100% 160%, transparent 0 36px, color-mix(in oklab, var(--brand-blue) 7%, transparent) 37px 64px, transparent 65px 92px);
   --gradient-ink: linear-gradient(
     100deg,
     color-mix(in oklab, var(--ink) 92%, black) 0%,
@@ -110,6 +113,7 @@
 }
 
 .dark {
+  --committee-heading: var(--foreground);
   --background: oklch(0.18 0.02 252);
   --foreground: oklch(0.97 0.005 250);
   --surface: oklch(0.22 0.02 252);
@@ -151,6 +155,13 @@
 @utility ink-panel {
   background-image: var(--gradient-ink);
   color: var(--color-ink-foreground);
+}
+
+.committee-header {
+  background-image: var(--committee-arches);
+  background-size: 45% 100%;
+  background-repeat: no-repeat;
+  background-position: right;
 }
 
 @utility sustainability-panel {
