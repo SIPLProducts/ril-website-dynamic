@@ -44,7 +44,7 @@ export const submitApplication = createServerFn({ method: "POST" })
     if ((count ?? 0) >= 3) throw new Error("Too many applications. Please try again later.");
 
     const buf = await file.arrayBuffer();
-    const ext = file.name.split(".").pop()!.toLowerCase();
+    const ext = file.name.split(".").pop()?.toLowerCase() || "pdf";
     const path = `careers/applications/${safeRandomUUID()}.${ext}`;
     const up = await admin.storage.from("investor-documents").upload(path, buf, { contentType: file.type || "application/octet-stream" });
     if (up.error) { console.error("resume upload", up.error); throw new Error("Could not upload resume. Please try again."); }
@@ -53,9 +53,14 @@ export const submitApplication = createServerFn({ method: "POST" })
     const ins = await admin.from("career_applications").insert({ ...row, resume_path: path, resume_name: file.name.slice(0, 200) }).select("id").single();
     if (ins.error) { console.error("application insert", ins.error); throw new Error("Could not submit application. Please try again."); }
 
-    const { sendApplicationEmail } = await import("@/lib/careers-mail.server");
-    // Send in the background: the candidate gets an instant reply; the outcome is recorded for admin Resend.
-    void sendApplicationEmail(admin, ins.data.id, buf).catch((e) => console.error("application email", e));
+    // Await delivery and its recorded outcome: unawaited work can stop when the request returns.
+    // The application is already saved, so email failures must not fail the submission.
+    try {
+      const { sendApplicationEmail } = await import("@/lib/careers-mail.server");
+      await sendApplicationEmail(admin, ins.data.id, buf);
+    } catch (e) {
+      console.error("application email", e);
+    }
     return { ok: true };
   });
 
