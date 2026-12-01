@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { GRAPH_COLUMNS, graphRows, parseGraphRows, mergeGraphImport, makeGraphWorkbook, readGraphWorkbook, type GraphRow } from "@/lib/esg-excel";
+import { GRAPH_COLUMNS, graphRows, parseGraphRows, mergeGraphImport, makeGraphWorkbook, readGraphWorkbook, wideToGraphRows, type GraphRow } from "@/lib/esg-excel";
 import type { MetricTrend } from "@/lib/esg-metric-trends";
 
 const cards = [{ id: "env-energy", title: "Energy" }];
@@ -63,5 +63,22 @@ describe("Excel Sustainability graphs", () => {
   it("rejects percentages beyond 100", () => {
     const r = rows(); for (const a of r) { a[10] = "Yes"; }
     expect(() => parse(r)).toThrow("between 0 and 100");
+  });
+});
+
+describe("RIL comparison layout", () => {
+  const h = ["Section", "#", "Data point", "Unit", "FY 2024–25", "FY 2025–26", "Change", "% change", "Source", "Notes", "Year notes", "Metric ID", "Chart type", "Direction", "Percentage", "Chart title"];
+  const row = (a: GraphRow[number], b: GraphRow[number], notes = ""): GraphRow => ["Environment", "1", "Energy", "GJ", a, b, null, null, "BRSR", "", notes, "env-energy", "bar", "lower", "No", ""];
+  it("reads one column per year", () => {
+    expect(parseGraphRows([...GRAPH_COLUMNS], wideToGraphRows(h, [row(210866, 164283)]), cards)[0]?.years.map((y) => y.value)).toEqual([210866, 164283]);
+  });
+  it("keeps text such as Not tracked unavailable, never zero", () => {
+    expect(parseGraphRows([...GRAPH_COLUMNS], wideToGraphRows(h, [row("Not tracked", 5)]), cards)[0]?.years[0]).toMatchObject({ value: null, note: "Not tracked" });
+  });
+  it("treats 50+ as approximate", () => {
+    expect(parseGraphRows([...GRAPH_COLUMNS], wideToGraphRows(h, [row(42, "50+")]), cards)[0]?.years[1]).toMatchObject({ value: 50, approximate: true });
+  });
+  it("applies per-year notes", () => {
+    expect(parseGraphRows([...GRAPH_COLUMNS], wideToGraphRows(h, [row(100, 100, "FY 2025–26: No penalties")]), cards)[0]?.years[1]?.note).toBe("No penalties");
   });
 });

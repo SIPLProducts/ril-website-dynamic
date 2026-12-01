@@ -76,7 +76,7 @@ export function EsgExcelImport({ page }: { page: GraphPage }) {
           <input ref={input} type="file" accept=".xlsx" className="hidden" aria-label={`${title} graph Excel file`} onChange={(e) => { const file = e.target.files?.[0]; if (file) void upload(file); e.target.value = ""; }} />
         </div>
       </div>
-      <p className="mt-3 text-sm text-muted-foreground">Use the sample’s Graph Data sheet to edit values or add financial years. Keep Metric IDs and column headings unchanged. Blank values stay “Not disclosed”. XLSX, up to 5 MB.</p>
+      <p className="mt-3 text-sm text-muted-foreground">The sample follows the RIL ESG Comparison layout: one row per metric, one column per financial year. Keep Metric IDs and column headings unchanged. Blank values stay “Not disclosed”. XLSX, up to 5 MB.</p>
       {cards?.length === 0 && <p className="mt-2 text-sm text-muted-foreground">Add a key figure first to create its graph in the sample sheet.</p>}
       {(error || cardsError) && <p role="alert" className="mt-4 whitespace-pre-wrap text-sm text-destructive">{error || "Could not load figure cards. Please reload this page."}</p>}
       {preview && <div className="mt-5 border-t border-border pt-5">
