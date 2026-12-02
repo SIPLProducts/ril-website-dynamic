@@ -67,7 +67,7 @@ export const METRIC_TRENDS: MetricTrend[] = [
   },
   { ...t("Women Employees", "%", "higher", 6.38, 6.34, "Women in permanent workforce: 69 (FY 2024–25), 66 (FY 2025–26).", "BRSR 24-25; BRSR 25-26", true), title: "Women employees" },
   t("Directly Sourced from MSMEs / Small Producers", "%", "higher", 10.3, 13.9, "Share of input material (by value) sourced from MSMEs.", "BRSR 24-25 p.80; BRSR 25-26 p.131", true),
-  t("Operations Assessed for Health & Safety", "%", "higher", 100, 100, "All plants and offices assessed in both years.", "BRSR 24-25 p.70; BRSR 25-26 p.116", true),
+  t("Operations Assessed for Health & Safety Practised", "%", "higher", 100, 100, "All plants and offices assessed in both years.", "BRSR 24-25 p.70; BRSR 25-26 p.116", true),
 ];
 
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");

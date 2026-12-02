@@ -150,7 +150,7 @@ export const ESG_SECTIONS: EsgSection[] = [
           { value: "1,041", label: "Total Permanent Employees" },
           { value: "6.34%", label: "Women Employees" },
           { value: "13.90%", label: "Directly Sourced from MSMEs / Small Producers" },
-          { value: "100%", label: "Operations Assessed for Health & Safety" },
+          { value: "100%", label: "Operations Assessed for Health & Safety Practised" },
         ],
       },
     ],
