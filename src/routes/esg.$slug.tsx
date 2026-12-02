@@ -251,32 +251,79 @@ function EsgPage() {
               </div>
             </div>
           ))}
-          {section.governance && (
-            <div className="mt-8 grid gap-5 lg:grid-cols-[minmax(0,22rem)_1fr]">
-              <div className="flex flex-col justify-center rounded-sm border border-emerald-700/30 bg-surface p-8">
-                <p className="font-display text-xs font-bold uppercase tracking-[0.14em] text-emerald-700">
-                  {section.governance.highlight.title}
-                </p>
-                <p className="mt-4 font-display text-6xl font-bold text-emerald-700">
-                  {section.governance.highlight.value}
-                </p>
-                <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-                  {section.governance.highlight.label}
-                </p>
+          {section.governance && (() => {
+            const gov = section.governance;
+            const committees = gov.items.filter((t) => /committee/i.test(plainText(t)));
+            const ethics = gov.items.filter((t) => !/committee/i.test(plainText(t)));
+            const topics = section.accordions;
+            const pillars = [
+              { n: "01", title: "Board Leadership", icon: Users },
+              { n: "02", title: "Committee Governance", icon: Scale },
+              { n: "03", title: "Ethics & Integrity", icon: ClipboardCheck },
+              { n: "04", title: "Oversight & Disclosure", icon: ScrollText },
+            ];
+            const Head = ({ i, count }: { i: number; count?: number }) => {
+              const P = pillars[i]!;
+              return (
+                <div className="flex items-start justify-between gap-3 border-b border-border pb-4">
+                  <div className="min-w-0">
+                    <p className="font-display text-xs font-bold tracking-[0.18em] text-brand-orange">PILLAR {P.n}</p>
+                    <h3 className="mt-1 font-display text-lg font-bold text-foreground">{P.title}</h3>
+                  </div>
+                  <div className="flex shrink-0 items-center gap-2">
+                    {count !== undefined && <span className="rounded-full bg-emerald-700/10 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">{count}</span>}
+                    <P.icon className="size-6 text-emerald-700" strokeWidth={1.7} aria-hidden="true" />
+                  </div>
+                </div>
+              );
+            };
+            return (
+              <div className="mt-8 grid gap-5 md:grid-cols-2 xl:grid-cols-4" data-testid="governance-pillars">
+                <div className="flex flex-col rounded-sm border-t-4 border-emerald-700 bg-surface p-6 shadow-sm">
+                  <Head i={0} />
+                  {gov.highlight.value && (
+                    <div className="mt-5">
+                      <p className="font-display text-xs font-bold uppercase tracking-[0.14em] text-emerald-700">{gov.highlight.title}</p>
+                      <p className="mt-3 font-display text-6xl font-bold text-emerald-700">{gov.highlight.value}</p>
+                      <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{gov.highlight.label}</p>
+                    </div>
+                  )}
+                </div>
+                <div className="flex flex-col rounded-sm border-t-4 border-emerald-700 bg-surface p-6 shadow-sm">
+                  <Head i={1} count={committees.length} />
+                  <ul className="mt-4 grid gap-3">
+                    {committees.map((item) => <GovernanceCard key={item} title={item} details={gov.details?.[item]} />)}
+                  </ul>
+                </div>
+                <div className="flex flex-col rounded-sm border-t-4 border-brand-orange bg-surface p-6 shadow-sm">
+                  <Head i={2} />
+                  <ul className="mt-4 grid gap-3">
+                    {ethics.map((item) => <GovernanceCard key={item} title={item} details={gov.details?.[item]} />)}
+                  </ul>
+                </div>
+                <div className="flex flex-col rounded-sm border-t-4 border-brand-orange bg-surface p-6 shadow-sm">
+                  <Head i={3} count={topics.length} />
+                  <ul className="mt-4 grid gap-1">
+                    {topics.map((t, i) => (
+                      <li key={t.title}>
+                        <button type="button" onClick={() => { setOpenIndex(i); document.getElementById("esg-detail")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}
+                          className="flex w-full items-center justify-between gap-3 rounded-sm px-2 py-2.5 text-left text-sm font-medium text-foreground transition-colors hover:bg-background">
+                          <span className="min-w-0"><Formatted text={t.title} /></span>
+                          <ArrowUpRight className="size-4 shrink-0 text-emerald-700" aria-hidden="true" />
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               </div>
-              <ul className="grid gap-4 sm:grid-cols-2">
-                {section.governance.items.map((item) => (
-                  <GovernanceCard key={item} title={item} details={section.governance?.details?.[item]} />
-                ))}
-              </ul>
-            </div>
-          )}
+            );
+          })()}
         </section>
         )}
           </>);
           const detailBlock = (<>
         {/* Accordions */}
-        <section className="border-t border-border bg-surface">
+        <section id="esg-detail" className="scroll-mt-36 border-t border-border bg-surface">
           <div className="mx-auto max-w-[1400px] px-5 py-16 lg:px-10 lg:py-20">
             <p className="eyebrow">{esgLabel(settings.esgLabels, section.slug, "detail")}</p>
             <div className="mt-8 max-w-4xl divide-y divide-border border-y border-border">
