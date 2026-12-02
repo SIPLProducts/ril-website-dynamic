@@ -1,4 +1,4 @@
-import { CircleCheck } from "lucide-react";
+import { ComplianceRing, IsoBars } from "./Iso3D";
 import { computeChange, formatTrendValue, type MetricTrend } from "@/lib/esg-metric-trends";
 
 const DIR_STYLE = {
@@ -18,18 +18,7 @@ export function MetricTrendToggle({ trend, environmental = false, social = false
     ? change.direction === "improved" ? "text-brand-green bg-brand-green/10" : change.direction === "worsened" || change.direction === "changed" ? "text-brand-orange bg-brand-orange/10" : "text-muted-foreground bg-muted"
     : DIR_STYLE[change.direction];
   const compliance = environmental && trend.label.trim().toLowerCase() === "environmental compliance";
-  const latest = trend.years.at(-1);
-  if (compliance) {
-    const fullyCompliant = latest?.value === 100 && !latest.approximate;
-    return <div className="mt-5 flex min-h-72 flex-col justify-center border-t border-border pt-5">
-      <div className={`flex items-center gap-3 ${fullyCompliant ? "text-brand-green" : "text-brand-orange"}`}>
-        {fullyCompliant && <CircleCheck className="size-10 shrink-0" strokeWidth={1.6} aria-hidden="true" />}
-        <p className="font-display text-lg font-semibold">{fullyCompliant ? "Fully compliant" : latest?.value === null || !latest ? "Not disclosed" : formatTrendValue(trend, latest.value)}</p>
-      </div>
-      <p className="mt-4 text-sm text-muted-foreground">{latest?.year}</p>
-      {latest?.note && <p className="mt-4 rounded-sm bg-brand-green/10 px-3 py-3 text-sm leading-relaxed text-foreground">{latest.note}</p>}
-    </div>;
-  }
+  if (compliance) return <ComplianceRing trend={trend} />;
   const values = trend.years.map((p) => p.value).filter((v): v is number => v !== null);
   const max = trend.percent ? 100 : Math.max(...values, 0) || 1;
   const barColor = change.direction === "worsened" ? "bg-destructive/80" : change.direction === "improved" ? "bg-emerald-600" : "bg-muted-foreground/60";
@@ -44,7 +33,7 @@ export function MetricTrendToggle({ trend, environmental = false, social = false
       )}
       {(
         <div data-testid="metric-trend" className={social ? "mt-2" : "mt-4"}>
-          {segmented ? <SegmentBars trend={trend} /> : chartType === "line" ? <LineChart trend={trend} max={max} compact={compact} social={social} color={change.direction === "worsened" ? "var(--destructive)" : change.direction === "improved" ? "var(--brand-green)" : "currentColor"} /> : <div role="img" aria-label={`${trend.label} by financial year${environmental ? ", bars with overlaid trend line" : ""}`} className={`relative ${compact ? "h-32" : social ? "h-24" : "h-44"} border-b border-l border-border pl-2`}>
+          {segmented ? <SegmentBars trend={trend} /> : environmental ? <IsoBars trend={trend} max={max} /> : chartType === "line" ? <LineChart trend={trend} max={max} compact={compact} social={social} color={change.direction === "worsened" ? "var(--destructive)" : change.direction === "improved" ? "var(--brand-green)" : "currentColor"} /> : <div role="img" aria-label={`${trend.label} by financial year${environmental ? ", bars with overlaid trend line" : ""}`} className={`relative ${compact ? "h-32" : social ? "h-24" : "h-44"} border-b border-l border-border pl-2`}>
             <div className="relative flex h-full items-end gap-3">
             {trend.years.map((p, i) => {
               const y = p.year;
@@ -71,11 +60,11 @@ export function MetricTrendToggle({ trend, environmental = false, social = false
             {environmental && <BarTrendOverlay trend={trend} max={max} />}
             </div>
           </div>}
-          <div className="mt-1 flex gap-3 pl-2">
+          {!(environmental && !segmented) && <div className="mt-1 flex gap-3 pl-2">
             {trend.years.map(({ year: y }) => (
               <p key={y} className={comparison ? "flex-1 text-center text-xs font-medium leading-relaxed text-muted-foreground" : "flex-1 text-center text-[10px] font-semibold text-muted-foreground"}>{y}</p>
             ))}
-          </div>
+          </div>}
           {segmented && <SegmentLegend trend={trend} />}
           <p className={`${comparison ? (social ? "mt-2 inline-block rounded-sm px-2 py-1 text-[11px] font-medium leading-relaxed" : "mt-4 inline-block rounded-sm px-3 py-2 text-xs font-medium leading-relaxed") : "mt-3 inline-block rounded-sm px-2 py-1 text-xs font-semibold"} ${changeStyle}`}>
             {change.text}
