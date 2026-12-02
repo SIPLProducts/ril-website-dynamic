@@ -11,6 +11,7 @@ const DIR_STYLE = {
 
 export function MetricTrendToggle({ trend, environmental = false, social = false, compact = false }: { trend: MetricTrend; environmental?: boolean; social?: boolean; compact?: boolean }) {
   const comparison = environmental || social;
+  const segmented = trend.years.some((p) => p.segments?.length);
   const chartType = environmental ? "bar" : trend.chartType ?? "bar";
   const change = computeChange(trend);
   const changeStyle = comparison
@@ -36,11 +37,11 @@ export function MetricTrendToggle({ trend, environmental = false, social = false
   return (
     <div className={compact || social ? "mt-3 border-t border-border pt-3" : comparison ? "mt-5 border-t border-border pt-5" : "mt-4 border-t border-border pt-3"}>
       <div className="flex min-h-8 items-center justify-between gap-2">
-        <p className={`min-w-0 font-display text-xs font-bold uppercase leading-relaxed ${comparison ? "text-brand-orange" : "text-brand-green"}`}>{comparison ? "Year-on-year comparison" : trend.title?.trim() || "Trend"}</p>
+        <p className={`min-w-0 font-display text-xs font-bold uppercase leading-relaxed ${comparison ? "text-brand-orange" : "text-brand-green"}`}>{trend.title?.trim() || (comparison ? "Year-on-year comparison" : "Trend")}</p>
       </div>
       {(
         <div data-testid="metric-trend" className={social ? "mt-2" : "mt-4"}>
-          {chartType === "line" ? <LineChart trend={trend} max={max} compact={compact} social={social} color={change.direction === "worsened" ? "var(--destructive)" : change.direction === "improved" ? "var(--brand-green)" : "currentColor"} /> : <div role="img" aria-label={`${trend.label} by financial year${environmental ? ", bars with overlaid trend line" : ""}`} className={`relative ${compact ? "h-32" : social ? "h-24" : "h-44"} border-b border-l border-border pl-2`}>
+          {segmented ? <SegmentBars trend={trend} /> : chartType === "line" ? <LineChart trend={trend} max={max} compact={compact} social={social} color={change.direction === "worsened" ? "var(--destructive)" : change.direction === "improved" ? "var(--brand-green)" : "currentColor"} /> : <div role="img" aria-label={`${trend.label} by financial year${environmental ? ", bars with overlaid trend line" : ""}`} className={`relative ${compact ? "h-32" : social ? "h-24" : "h-44"} border-b border-l border-border pl-2`}>
             <div className="relative flex h-full items-end gap-3">
             {trend.years.map((p, i) => {
               const y = p.year;
@@ -72,6 +73,7 @@ export function MetricTrendToggle({ trend, environmental = false, social = false
               <p key={y} className={comparison ? "flex-1 text-center text-xs font-medium leading-relaxed text-muted-foreground" : "flex-1 text-center text-[10px] font-semibold text-muted-foreground"}>{y}</p>
             ))}
           </div>
+          {segmented && <SegmentLegend trend={trend} />}
           <p className={`${comparison ? (social ? "mt-2 inline-block rounded-sm px-2 py-1 text-[11px] font-medium leading-relaxed" : "mt-4 inline-block rounded-sm px-3 py-2 text-xs font-medium leading-relaxed") : "mt-3 inline-block rounded-sm px-2 py-1 text-xs font-semibold"} ${changeStyle}`}>
             {change.text}
             {!comparison && change.direction === "improved" && " · Positive"}
@@ -132,4 +134,26 @@ function LineChart({ trend, max, color, compact = false, social = false }: { tre
       ))}
     </div>
   );
+}
+
+const SEGMENT_COLORS = ["bg-muted-foreground/50", "bg-brand-orange"];
+/** Grouped bars: each year split into its segments (e.g. Men / Women), with a legend. */
+function SegmentBars({ trend }: { trend: MetricTrend }) {
+  const names = [...new Set(trend.years.flatMap((p) => p.segments?.map((s) => s.label) ?? []))];
+  const max = Math.max(...trend.years.flatMap((p) => p.segments?.map((s) => s.value) ?? []), 1);
+  return <div>
+    <div role="img" aria-label={`${trend.label} by financial year: ${trend.years.map((p) => `${p.year} ${p.segments?.map((s) => `${s.label} ${s.value}`).join(", ")}`).join("; ")}`} className="flex h-24 items-end gap-3 border-b border-l border-border pl-2">
+      {trend.years.map((p) => <div key={p.year} className="flex h-full flex-1 items-end justify-center gap-1">
+        {names.map((n, i) => { const v = p.segments?.find((s) => s.label === n)?.value ?? 0; return <div key={n} className="flex h-full w-full max-w-8 flex-col justify-end">
+          <p className="mb-1 text-center text-[10px] font-semibold tabular-nums text-foreground">{v.toLocaleString("en-IN")}</p>
+          <div className={`rounded-t-sm ${SEGMENT_COLORS[i % SEGMENT_COLORS.length]}`} style={{ height: `${Math.max((v / max) * 100, 3) * 0.72}%` }} />
+        </div>; })}
+      </div>)}
+    </div>
+  </div>;
+}
+
+function SegmentLegend({ trend }: { trend: MetricTrend }) {
+  const names = [...new Set(trend.years.flatMap((p) => p.segments?.map((s) => s.label) ?? []))];
+  return <div className="mt-2 flex flex-wrap gap-3">{names.map((n, i) => <span key={n} className="inline-flex items-center gap-1.5 text-[11px] text-muted-foreground"><span className={`size-2.5 rounded-sm ${SEGMENT_COLORS[i % SEGMENT_COLORS.length]}`} />{n}</span>)}</div>;
 }

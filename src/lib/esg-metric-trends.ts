@@ -7,6 +7,8 @@ export interface YearPoint {
   /** Shown instead of value when null, or alongside it when approximate. */
   note?: string;
   approximate?: boolean;
+  /** Optional split of this year's value, drawn as side-by-side bars (e.g. Men / Women). */
+  segments?: { label: string; value: number }[] | undefined;
 }
 
 export interface MetricTrend {
@@ -55,7 +57,16 @@ export const METRIC_TRENDS: MetricTrend[] = [
   t("Employees Trained on Health & Safety", "%", "higher", 100, 87.223823246878, "FY 2024–25: 1,082 of 1,082 trained; FY 2025–26: 908 of 1,041 trained.", "BRSR 24-25 p.68; BRSR 25-26 p.113", true),
   t("Employees Covered by Equal Opportunity Policies", "%", "higher", 100, 100, "Policy applies company-wide in both years.", "BRSR 24-25 p.67; BRSR 25-26 p.112", true),
   t("Medical Coverage for Employees", "%", "higher", 100, 100, "Medi-claim coverage maintained for all employees.", "BRSR 24-25 p.66; BRSR 25-26 p.111", true),
-  t("Procurement from MSMEs", "%", "higher", 10.3, 13.9, "Share of input material (by value) sourced from MSMEs.", "BRSR 24-25 p.80; BRSR 25-26 p.131", true),
+  {
+    label: "Total Permanent Employees", unit: "No.", polarity: "neutral", percent: false, title: "Total permanent employees",
+    summary: "Permanent employees split by gender.", source: "BRSR 24-25; BRSR 25-26",
+    years: [
+      { year: "FY 2024–25", value: 1082, segments: [{ label: "Men", value: 1013 }, { label: "Women", value: 69 }] },
+      { year: "FY 2025–26", value: 1041, segments: [{ label: "Men", value: 975 }, { label: "Women", value: 66 }] },
+    ],
+  },
+  { ...t("Women Employees", "%", "higher", 6.38, 6.34, "Women in permanent workforce: 69 (FY 2024–25), 66 (FY 2025–26).", "BRSR 24-25; BRSR 25-26", true), title: "Women employees" },
+  t("Directly Sourced from MSMEs / Small Producers", "%", "higher", 10.3, 13.9, "Share of input material (by value) sourced from MSMEs.", "BRSR 24-25 p.80; BRSR 25-26 p.131", true),
   t("Operations Assessed for Health & Safety", "%", "higher", 100, 100, "All plants and offices assessed in both years.", "BRSR 24-25 p.70; BRSR 25-26 p.116", true),
 ];
 
@@ -76,7 +87,8 @@ export function getMetricTrend(label: string, list: MetricTrend[] = METRIC_TREND
 }
 
 export function formatTrendValue(m: MetricTrend, v: number) {
-  if (m.percent) return `${v.toLocaleString("en-IN", { maximumFractionDigits: 1 })}%`;
+  // Small shares (e.g. 6.38%) keep two decimals so close years stay distinguishable.
+  if (m.percent) return `${v.toLocaleString("en-IN", { maximumFractionDigits: Math.abs(v) < 10 ? 2 : 1 })}%`;
   const s = v.toLocaleString("en-IN", { maximumFractionDigits: 2 });
   if (m.unit === "₹ Mn") return `₹${v.toFixed(2)} Mn`;
   return m.unit === "No." ? s : `${s} ${m.unit}`;
@@ -117,7 +129,7 @@ export function computeChange(m: MetricTrend): TrendChange {
   const direction: TrendDirection = m.polarity === "neutral" ? "changed" : (up === (m.polarity === "higher") ? "improved" : "worsened");
   const arrow = up ? "▲" : "▼";
   const mag = m.percent
-    ? `${Math.abs(delta).toFixed(1)} pp`
+    ? `${Math.abs(delta).toFixed(Math.abs(delta) < 0.1 ? 2 : 1)} pp`
     : `${pct === undefined ? "" : Math.abs(pct).toFixed(1) + "% "}(${up ? "+" : "−"}${formatTrendValue(m, Math.abs(delta))})`;
   return { direction, delta, pct, text: `${arrow} ${up ? "Increase" : "Decrease"} of ${mag} ${vs}` };
 }

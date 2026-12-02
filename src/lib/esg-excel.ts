@@ -85,7 +85,7 @@ const WIDE_TAIL = ["Change", "% change", "Source", "Notes", "Year notes", "Metri
 const SECTIONS: Record<string, string> = {
   livesimpacted: "CSR & Social Impact", csractivities: "CSR & Social Impact", csrspend: "CSR & Social Impact", healthbeneficiaries: "CSR & Social Impact", studentssupported: "CSR & Social Impact", peopleskilltrained: "CSR & Social Impact",
   employees: "Workforce & Safety", employeehealthinsurancecoverage: "Workforce & Safety", performancereviewscompleted: "Workforce & Safety", ltrlosttimerate: "Workforce & Safety", poshcomplaints: "Workforce & Safety", employeestrainedonhealthsafety: "Workforce & Safety",
-  employeescoveredbyequalopportunitypolicies: "Inclusion & Responsible Business", medicalcoverageforemployees: "Inclusion & Responsible Business", procurementfrommsmes: "Inclusion & Responsible Business", operationsassessedforhealthsafety: "Inclusion & Responsible Business",
+  employeescoveredbyequalopportunitypolicies: "Inclusion & Responsible Business", medicalcoverageforemployees: "Inclusion & Responsible Business", procurementfrommsmes: "Inclusion & Responsible Business", directlysourcedfrommsmessmallproducers: "Inclusion & Responsible Business", totalpermanentemployees: "Inclusion & Responsible Business", womenemployees: "Inclusion & Responsible Business", operationsassessedforhealthsafety: "Inclusion & Responsible Business",
 };
 const FY_RE = /^FY\s+(\d{4})[–-](\d{2})$/;
 const fyKey = (s: string) => { const m = s.match(FY_RE); return m ? `FY ${m[1]}–${m[2]}` : null; };

@@ -147,7 +147,9 @@ export const ESG_SECTIONS: EsgSection[] = [
         metrics: [
           { value: "100%", label: "Employees Covered by Equal Opportunity Policies" },
           { value: "100%", label: "Medical Coverage for Employees" },
-          { value: "13.9%", label: "Procurement from MSMEs" },
+          { value: "1,041", label: "Total Permanent Employees" },
+          { value: "6.34%", label: "Women Employees" },
+          { value: "13.90%", label: "Directly Sourced from MSMEs / Small Producers" },
           { value: "100%", label: "Operations Assessed for Health & Safety" },
         ],
       },

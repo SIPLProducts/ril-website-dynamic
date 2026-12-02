@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { METRIC_TRENDS, computeChange, getMetricTrend } from "@/lib/esg-metric-trends";
 
 describe("ESG metric trends", () => {
-  it("has all 21 metrics", () => expect(METRIC_TRENDS).toHaveLength(21));
+  it("has all 23 metrics", () => expect(METRIC_TRENDS).toHaveLength(23));
   it("energy decrease is an improvement of 22.1%", () => {
     const c = computeChange(getMetricTrend("Reduction in Energy Consumption")!);
     expect(c.direction).toBe("improved");
@@ -14,7 +14,7 @@ describe("ESG metric trends", () => {
     expect(c.delta!.toFixed(1)).toBe("-12.8");
   });
   it("MSME procurement rises 3.6 pp", () => {
-    const c = computeChange(getMetricTrend("Procurement from MSMEs")!);
+    const c = computeChange(getMetricTrend("Directly Sourced from MSMEs / Small Producers")!);
     expect(c.direction).toBe("improved");
     expect(c.delta!.toFixed(1)).toBe("3.6");
   });
@@ -29,7 +29,7 @@ describe("ESG metric trends", () => {
     for (const m of METRIC_TRENDS) expect(m.years.map((y) => y.year)).toEqual(["FY 2024–25", "FY 2025–26"]);
   });
   it("a newly added year is compared with the year before it", () => {
-    const m = getMetricTrend("Procurement from MSMEs")!;
+    const m = getMetricTrend("Directly Sourced from MSMEs / Small Producers")!;
     const c = computeChange({ ...m, years: [...m.years, { year: "FY 2026–27", value: 12.9 }] });
     expect(c.direction).toBe("worsened");
     expect(c.text).toContain("vs FY 2025–26");
