@@ -19,6 +19,7 @@ import { hiddenPagesQuery } from "../lib/page-visibility.functions";
 import { hiddenLinksCss, isUrlHidden } from "../lib/page-visibility";
 import { useQuery } from "@tanstack/react-query";
 import { useLocation } from "@tanstack/react-router";
+import { Toaster } from "@/components/ui/sonner";
 
 function NotFoundComponent() {
   return (
@@ -148,6 +149,7 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <VisibilityGate />
+      <Toaster richColors position="top-right" />
     </QueryClientProvider>
   );
 }

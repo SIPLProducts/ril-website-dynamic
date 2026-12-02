@@ -15,6 +15,7 @@
 - Store imported binary media as Lovable asset pointers; keep the favicon as a real public file so browser icons resolve.
 
 ## Admin & dynamic content
+- Mount the notification host once in the root layout; contact feedback shows inline validation and distinguishes saved enquiries from emailed notifications so failures cannot appear silent or claim email delivery.
 - Paginate only Regulation 46 after existing document filtering and sorting using the browser-safe investor pagination helper; this keeps other investor lists and link resolution unchanged.
 - Shared image display controls reuse `site_settings.accolade_images` with namespaced `media:` keys normalized to same-origin references; legacy award-ID entries remain intact, and optimistic timestamp checks prevent concurrent edits from replacing each other.
 - Investor Relations documents and contacts live in the database (`ir_documents` keyed by `section_key` = `category/subTab[/child]`, `ir_contacts`); the tab structure stays in `src/lib/investor-relations.ts` so layouts stay code-controlled while content is admin-editable.

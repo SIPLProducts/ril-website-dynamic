@@ -1,5 +1,4 @@
 import { createFileRoute, Outlet } from "@tanstack/react-router";
-import { Toaster } from "@/components/ui/sonner";
 import { ConfirmDeleteHost } from "@/components/admin/ConfirmDelete";
 
 export const Route = createFileRoute("/admin")({
@@ -18,7 +17,6 @@ export const Route = createFileRoute("/admin")({
   component: () => (
     <>
       <Outlet />
-      <Toaster richColors position="top-right" />
       <ConfirmDeleteHost />
     </>
   ),

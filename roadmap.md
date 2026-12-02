@@ -1,4 +1,5 @@
 # Roadmap
+- [x] Fix isolated public contact feedback: inline validation and one shared notification host; desktop/mobile validation, server-error, sent and saved-without-email states verified using controlled responses without sending extra emails; 4 email regression tests pass, submission and SMTP logic unchanged.
 - [x] Nest committees inside a collapsed Composition of Board Committees section and align typography with the surrounding website; desktop/mobile opening, single-open details and parent closing verified without overflow or browser errors; 35 investor regression tests pass.
 - [x] Add pagination only to Regulation 46, preserving filters and document links; 39 regression tests pass, all four pages of 31 disclosures and search/filter resets verified on desktop/mobile without overflow or runtime errors.
 - [x] Replace expanded Board Committee blocks with compact collapsible rows; all five open/close with keyboard access on desktop/mobile, no overflow or browser errors, and 30 investor regression tests pass.
