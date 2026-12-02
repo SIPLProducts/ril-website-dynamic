@@ -33,12 +33,15 @@ export function MetricTrendToggle({ trend, environmental = false, social = false
   const values = trend.years.map((p) => p.value).filter((v): v is number => v !== null);
   const max = trend.percent ? 100 : Math.max(...values, 0) || 1;
   const barColor = change.direction === "worsened" ? "bg-destructive/80" : change.direction === "improved" ? "bg-emerald-600" : "bg-muted-foreground/60";
+  const heading = trend.title?.trim() || (comparison ? "" : "Trend");
 
   return (
     <div className={compact || social ? "mt-3 border-t border-border pt-3" : comparison ? "mt-5 border-t border-border pt-5" : "mt-4 border-t border-border pt-3"}>
-      <div className="flex min-h-8 items-center justify-between gap-2">
-        <p className={`min-w-0 font-display text-xs font-bold uppercase leading-relaxed ${comparison ? "text-brand-orange" : "text-brand-green"}`}>{trend.title?.trim() || (comparison ? "Year-on-year comparison" : "Trend")}</p>
-      </div>
+      {heading && (
+        <div className="flex min-h-8 items-center justify-between gap-2">
+          <p className={`min-w-0 font-display text-xs font-bold uppercase leading-relaxed ${comparison ? "text-brand-orange" : "text-brand-green"}`}>{heading}</p>
+        </div>
+      )}
       {(
         <div data-testid="metric-trend" className={social ? "mt-2" : "mt-4"}>
           {segmented ? <SegmentBars trend={trend} /> : chartType === "line" ? <LineChart trend={trend} max={max} compact={compact} social={social} color={change.direction === "worsened" ? "var(--destructive)" : change.direction === "improved" ? "var(--brand-green)" : "currentColor"} /> : <div role="img" aria-label={`${trend.label} by financial year${environmental ? ", bars with overlaid trend line" : ""}`} className={`relative ${compact ? "h-32" : social ? "h-24" : "h-44"} border-b border-l border-border pl-2`}>

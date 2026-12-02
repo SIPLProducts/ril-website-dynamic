@@ -40,7 +40,7 @@ export function SocialKpiCard({ label, value, trend, details = [] }: { label: st
           </PopoverContent>
         </Popover>
       ) : <>{head}<span aria-hidden="true" className="invisible mt-1 inline-flex items-center gap-1 text-xs font-semibold text-brand-orange"><Info className="size-3.5" aria-hidden="true" /> View breakdown</span></>}
-      {trend ? <MetricTrendToggle trend={trend} social /> : <p className="mt-3 border-t border-border pt-3 text-xs text-muted-foreground">Year-on-year comparison: Not Disclosed</p>}
+      {trend && <MetricTrendToggle trend={trend} social />}
     </div>
   );
 }
