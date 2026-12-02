@@ -48,3 +48,4 @@
 - SMTP sends use an 8s connect/greeting timeout and a 25s overall cap (src/lib/send-mail.server.ts) so an unreachable mail server never holds a form open for long.
 - ESG trend years may carry optional `segments` (e.g. Men/Women), drawn as grouped bars with a legend in `MetricTrend.tsx`; a trend `title` overrides the default chart heading, so split charts need no separate data store.
 - ESG Governance highlights use three groups (Board, Committees, Ethics) derived from existing governance rows (title contains "committee" → Committees); detail topics remain only in In Detail, avoiding duplicated content and a second data store.
+- Isolate governance highlight styling in GovernanceHighlights; preserve published content and disclosure behavior.

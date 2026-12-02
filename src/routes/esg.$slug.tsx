@@ -2,7 +2,7 @@ import { AdjustableImage } from "@/components/site/AdjustableImage";
 import { imageFrameStyle } from "@/lib/image-display";
 import * as React from "react";
 import { AutoScrollRail } from "@/components/site/AutoScrollRail";
-import { isHtml, plainText } from "@/lib/strength-style";
+import { plainText } from "@/lib/strength-style";
 import { Formatted } from "@/components/site/Formatted";
 import { SustainabilityContactButton } from "@/components/esg/SustainabilityContact";
 import framework2026 from "@/assets/logo-2026.png";
@@ -25,6 +25,7 @@ import { esgLabel, orderSustainability, type PdfViewerSettings } from "@/lib/sit
 import { publishedFileUrl } from "@/lib/file-url";
 import { MetricTrendToggle } from "@/components/esg/MetricTrend";
 import { SocialKpiCard } from "@/components/esg/SocialKpiCard";
+import { GovernanceHighlights } from "@/components/esg/GovernanceHighlights";
 import envImage from "@/assets/esg-environmental.jpg.asset.json";
 import governanceImage from "@/assets/esg-governance-professional.jpg";
 import socialImage from "@/assets/social-staff-tree-planting.jpg.asset.json";
@@ -173,14 +174,14 @@ function EsgPage() {
         {/* Metrics */}
         {hasMetrics && (
         <section className="mx-auto max-w-[1400px] px-5 py-16 lg:px-10 lg:py-20">
-          <p className="eyebrow">
+          {section.slug === "governance" ? <h2 className="font-display text-3xl font-bold leading-tight text-foreground [letter-spacing:0] sm:text-4xl">{esgLabel(settings.esgLabels, section.slug, "metrics")}</h2> : <p className="eyebrow">
             {esgLabel(settings.esgLabels, section.slug, "metrics")}
             {section.metricsPeriod && !DETAIL_FIRST.has(section.slug) && (
               <span className="font-normal normal-case tracking-normal text-muted-foreground">
                 {" "}| {section.metricsPeriod}
               </span>
             )}
-          </p>
+          </p>}
           {section.metrics.length > 0 && (
             <MetricRow social={section.slug === "social"}>
               {section.metrics.map((metric) => {
@@ -251,57 +252,7 @@ function EsgPage() {
               </div>
             </div>
           ))}
-          {section.governance && (() => {
-            const gov = section.governance;
-            const committees = gov.items.filter((t) => /committee/i.test(plainText(t)));
-            const ethics = gov.items.filter((t) => !/committee/i.test(plainText(t)));
-            const pillars = [
-              { title: "Board Leadership", icon: Users },
-              { title: "Committee Governance", icon: Scale },
-              { title: "Ethics & Integrity", icon: ClipboardCheck },
-            ];
-            const Head = ({ i, count }: { i: number; count?: number }) => {
-              const P = pillars[i];
-              if (!P) return null;
-              return (
-                <div className="flex items-start justify-between gap-3 border-b border-border pb-4">
-                  <div className="min-w-0">
-                    <h3 className="font-display text-lg font-bold text-foreground">{P.title}</h3>
-                  </div>
-                  <div className="flex shrink-0 items-center gap-2">
-                    {count !== undefined && <span className="rounded-full bg-emerald-700/10 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">{count}</span>}
-                    <P.icon className="size-6 text-emerald-700" strokeWidth={1.7} aria-hidden="true" />
-                  </div>
-                </div>
-              );
-            };
-            return (
-              <div className="mt-8 grid gap-5 lg:grid-cols-3" data-testid="governance-pillars">
-                <div className="flex flex-col rounded-sm border-t-4 border-emerald-700 bg-surface p-6 shadow-sm">
-                  <Head i={0} />
-                  {gov.highlight.value && (
-                    <div className="mt-5">
-                      <p className="font-display text-xs font-bold uppercase tracking-[0.14em] text-emerald-700">{gov.highlight.title}</p>
-                      <p className="mt-3 font-display text-6xl font-bold text-emerald-700">{gov.highlight.value}</p>
-                      <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{gov.highlight.label}</p>
-                    </div>
-                  )}
-                </div>
-                <div className="flex flex-col rounded-sm border-t-4 border-emerald-700 bg-surface p-6 shadow-sm">
-                  <Head i={1} count={committees.length} />
-                  <ul className="mt-4 grid gap-3">
-                    {committees.map((item) => <GovernanceCard key={item} title={item} details={gov.details?.[item]} />)}
-                  </ul>
-                </div>
-                <div className="flex flex-col rounded-sm border-t-4 border-brand-orange bg-surface p-6 shadow-sm">
-                  <Head i={2} />
-                  <ul className="mt-4 grid gap-3">
-                    {ethics.map((item) => <GovernanceCard key={item} title={item} details={gov.details?.[item]} />)}
-                  </ul>
-                </div>
-              </div>
-            );
-          })()}
+          {section.governance && <GovernanceHighlights governance={section.governance} />}
         </section>
         )}
           </>);
@@ -472,36 +423,6 @@ function ReportViewer({ doc, pdf, onClose }: { doc: { title: string; url: string
     </div>
   );
 }
-
-function GovernanceCard({ title, details }: { title: string; details?: string | undefined }) {
-  const [open, setOpen] = useState(false);
-  if (!details) {
-    return (
-      <li className="flex items-center gap-3 rounded-sm border border-border bg-surface p-5 transition-shadow hover:shadow-lg">
-        <Scale className="size-5 shrink-0 text-emerald-700" aria-hidden="true" />
-        <span className="font-display text-base font-semibold text-foreground"><Formatted text={title} /></span>
-      </li>
-    );
-  }
-  return (
-    <li className={`rounded-sm border bg-surface transition-shadow hover:shadow-lg ${open ? "border-emerald-700/40 sm:col-span-2" : "border-border"}`}>
-      <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className="flex w-full items-center gap-3 p-5 text-left">
-        <Scale className="size-5 shrink-0 text-emerald-700" aria-hidden="true" />
-        <span className="flex-1 font-display text-base font-semibold text-foreground"><Formatted text={title} /></span>
-        <ChevronDown className={`size-5 shrink-0 text-emerald-700 transition-transform ${open ? "rotate-180" : ""}`} aria-hidden="true" />
-      </button>
-      {open && (
-        <div className="space-y-2 border-t border-border px-5 pb-5 pt-4 text-sm leading-relaxed text-muted-foreground">
-          {isHtml(details) ? <Formatted as="div" text={details} /> : details.split(/\n+/).map((line, i) => {
-            const m = line.match(/^([^:]{1,40}):\s*(.+)$/);
-            return m ? <p key={i}><span className="font-semibold text-foreground">{m[1]}:</span> {m[2]}</p> : <p key={i}>{line}</p>;
-          })}
-        </div>
-      )}
-    </li>
-  );
-}
-
 
 function ReportYear({ year, count, defaultOpen, children }: { year: string; count: number; defaultOpen: boolean; children: React.ReactNode }) {
   const [open, setOpen] = React.useState(defaultOpen);

@@ -110,6 +110,10 @@
     color-mix(in oklab, var(--brand-blue) 35%, var(--ink)) 100%
   );
   --shadow-card: 0 1px 2px oklch(0.22 0.03 252 / 0.06), 0 12px 30px -18px oklch(0.22 0.03 252 / 0.28);
+  --governance-board-fill: linear-gradient(145deg, var(--ink) 12%, color-mix(in oklab, var(--ink) 78%, var(--brand-green)) 100%);
+  --governance-lines: repeating-linear-gradient(128deg, transparent 0 58px, color-mix(in oklab, var(--ink-foreground) 6%, transparent) 59px 60px, transparent 61px 118px);
+  --governance-shadow: 0 20px 44px -24px color-mix(in oklab, var(--ink) 45%, transparent);
+  --governance-border: linear-gradient(120deg, var(--brand-green), color-mix(in oklab, var(--brand-green) 30%, var(--ink)), var(--brand-orange));
 }
 
 .dark {
@@ -312,3 +316,46 @@
 }
 @utility admin-accent-line { background-image: linear-gradient(90deg, var(--brand-orange), var(--brand-blue)); }
 @utility logo-glow { filter: drop-shadow(0 0 1px oklch(1 0 0)) drop-shadow(0 0 1px oklch(1 0 0)) drop-shadow(0 0 3px oklch(1 0 0 / 0.7)); }
+
+/* Isolated ESG Governance highlights: no changes to the surrounding site. */
+.governance-showcase { letter-spacing: 0; }
+.governance-showcase h3 { letter-spacing: 0; }
+.governance-board {
+  color: var(--ink-foreground);
+  background-image: var(--governance-board-fill);
+  box-shadow: var(--governance-shadow);
+  border: 1px solid color-mix(in oklab, var(--brand-green) 30%, var(--ink));
+  transition: box-shadow 300ms ease, transform 300ms ease;
+}
+.governance-board::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: var(--governance-lines);
+  mask-image: linear-gradient(180deg, transparent 10%, var(--ink) 100%);
+  pointer-events: none;
+}
+.governance-board::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  background-image: var(--governance-border);
+}
+.governance-value { font-size: 88px; line-height: 1; overflow-wrap: anywhere; }
+.governance-category-icon { background: color-mix(in oklab, var(--brand-green) 9%, var(--background)); border: 1px solid color-mix(in oklab, var(--brand-green) 20%, transparent); border-radius: 4px; }
+.governance-disclosures { border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+.governance-trigger:hover, .governance-disclosure[data-open="true"] .governance-trigger {
+  background: color-mix(in oklab, var(--brand-green) 7%, var(--background));
+  color: var(--foreground);
+}
+.governance-ethics .governance-trigger:hover, .governance-ethics .governance-disclosure[data-open="true"] .governance-trigger { background: color-mix(in oklab, var(--brand-orange) 6%, var(--background)); }
+.governance-expand { transition: background 250ms ease; }
+.governance-trigger:hover .governance-expand { background: color-mix(in oklab, currentColor 10%, transparent); }
+.governance-detail-grid { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows 320ms ease, opacity 250ms ease; }
+.governance-disclosure[data-open="true"] .governance-detail-grid { grid-template-rows: 1fr; opacity: 1; }
+@media (min-width: 640px) { .governance-value { font-size: 112px; } }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) { .governance-board:hover { transform: translateY(-3px); } }
+@media (prefers-reduced-motion: reduce) {
+  .governance-board, .governance-detail-grid, .governance-expand { transition: none; }
+}
