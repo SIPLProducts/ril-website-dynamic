@@ -40,6 +40,9 @@ const SIDE_IMAGES: Record<string, string> = {
   policies: policiesImage.url,
 };
 
+/** Pillar pages show In Detail first, then "Highlights | Key Metrics" without a period. */
+const DETAIL_FIRST = new Set(["environmental", "social", "governance"]);
+
 export const Route = createFileRoute("/esg/$slug")({
   loader: async ({ params }) => {
     const section = await getEsgPage({ data: { slug: params.slug } });
@@ -164,12 +167,15 @@ function EsgPage() {
 
         {section.slug === "esg-rating" && <EsgRatingPanel rating={settings.esgRating} onOpen={setViewer} />}
 
+        {(() => {
+          const detailFirst = DETAIL_FIRST.has(section.slug);
+          const metricsBlock = (<>
         {/* Metrics */}
         {hasMetrics && (
         <section className="mx-auto max-w-[1400px] px-5 py-16 lg:px-10 lg:py-20">
           <p className="eyebrow">
             {esgLabel(settings.esgLabels, section.slug, "metrics")}
-            {section.metricsPeriod && (
+            {section.metricsPeriod && !DETAIL_FIRST.has(section.slug) && (
               <span className="font-normal normal-case tracking-normal text-muted-foreground">
                 {" "}| {section.metricsPeriod}
               </span>
@@ -267,7 +273,8 @@ function EsgPage() {
           )}
         </section>
         )}
-
+          </>);
+          const detailBlock = (<>
         {/* Accordions */}
         <section className="border-t border-border bg-surface">
           <div className="mx-auto max-w-[1400px] px-5 py-16 lg:px-10 lg:py-20">
@@ -304,6 +311,9 @@ function EsgPage() {
             </div>
           </div>
         </section>
+          </>);
+          return detailFirst ? <>{detailBlock}{metricsBlock}</> : <>{metricsBlock}{detailBlock}</>;
+        })()}
 
         {/* Reports (ESG Reporting tab only) */}
         {section.reports && section.reports.length > 0 && (

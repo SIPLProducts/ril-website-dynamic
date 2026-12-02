@@ -33,7 +33,7 @@ export interface EsgLabels { metrics?: string; detail?: string; downloads?: stri
 export function esgLabel(labels: Record<string, EsgLabels>, slug: string, part: keyof EsgLabels): string {
   const v = labels[slug]?.[part]?.trim();
   if (v) return v;
-  if (part === "metrics") return slug === "esg-reporting" ? "Frameworks" : "Key Metrics";
+  if (part === "metrics") return slug === "esg-reporting" ? "Frameworks" : ["environmental", "social", "governance"].includes(slug) ? "Highlights | Key Metrics" : "Key Metrics";
   if (part === "detail") return slug === "policies" ? "Company Policies" : "In Detail";
   return "Downloads";
 }
