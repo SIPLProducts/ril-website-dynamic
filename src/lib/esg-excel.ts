@@ -31,7 +31,7 @@ export function parseGraphRows(headers: GraphRow, rows: GraphRow[], cards: Graph
       if (row.length > GRAPH_COLUMNS.length && row.slice(GRAPH_COLUMNS.length).some((v) => text(v))) throw new Error("Unexpected extra columns");
       const id = text(row[0]);
       const card = cards.find((c) => c.id === id);
-      if (!card) throw new Error("Metric ID does not belong to this page. Download a fresh sample sheet");
+      if (!card) throw new Error("# (S.No) does not match a figure card on this page. Download a fresh sample sheet");
       const label = text(row[1]);
       if (!label) throw new Error("Metric name is empty");
       const fy = text(row[2]).match(/^FY\s+(\d{4})[–-](\d{2})$/);
@@ -73,7 +73,14 @@ export function parseGraphRows(headers: GraphRow, rows: GraphRow[], cards: Graph
 export function mergeGraphImport(current: MetricTrend[], imported: MetricTrend[], cards: GraphCard[]): MetricTrend[] {
   const ids = new Set(imported.map((m) => m.metricId));
   const names = new Set(cards.filter((c) => ids.has(c.id)).map((c) => norm(c.title)));
-  return [...current.filter((m) => m.metricId ? !ids.has(m.metricId) : !names.has(norm(m.label))), ...imported];
+  const old = (m: MetricTrend) => current.find((c) => c.metricId === m.metricId);
+  const kept = imported.map((m) => {
+    const prev = old(m);
+    if (!prev) return m;
+    const years = m.years.map((y) => { const p = prev.years.find((q) => q.year === y.year); return p?.segments && !y.segments && p.value === y.value ? { ...y, segments: p.segments } : y; });
+    return { ...m, ...(!m.title && prev.title ? { title: prev.title } : {}), years };
+  });
+  return [...current.filter((m) => m.metricId ? !ids.has(m.metricId) : !names.has(norm(m.label))), ...kept];
 }
 
 async function excel() { return (await import("exceljs")).default; }
@@ -81,7 +88,14 @@ async function excel() { return (await import("exceljs")).default; }
 /** RIL ESG Comparison layout: one row per metric, one column per financial year. */
 export const WIDE_SHEET = "ESG Data";
 const WIDE_LEAD = ["Section", "#", "Data point", "Unit"] as const;
-const WIDE_TAIL = ["Change", "% change", "Source", "Notes", "Year notes", "Metric ID", "Chart type", "Direction", "Percentage", "Chart title"] as const;
+const CHART_COLS = ["Chart type", "Direction", "Percentage"] as const;
+/** Per-year sources are stored together as "FY 2024–25: text | FY 2025–26: text". */
+export function splitSources(source: string, years: string[]): string[] {
+  const map = new Map<string, string>();
+  for (const part of source.split("|")) { const m = part.trim().match(/^(FY\s+\d{4}[–-]\d{2})\s*:\s*(.*)$/); const k = m?.[1] ? fyKey(m[1]) : null; if (k && m?.[2]) map.set(k, m[2].trim()); }
+  if (!map.size && source.trim() && years.length) map.set(years[years.length - 1]!, source.trim());
+  return years.map((y) => map.get(y) ?? "");
+}
 const SECTIONS: Record<string, string> = {
   livesimpacted: "CSR & Social Impact", csractivities: "CSR & Social Impact", csrspend: "CSR & Social Impact", healthbeneficiaries: "CSR & Social Impact", studentssupported: "CSR & Social Impact", peopleskilltrained: "CSR & Social Impact",
   employees: "Workforce & Safety", employeehealthinsurancecoverage: "Workforce & Safety", performancereviewscompleted: "Workforce & Safety", ltrlosttimerate: "Workforce & Safety", poshcomplaints: "Workforce & Safety", employeestrainedonhealthsafety: "Workforce & Safety",
@@ -101,9 +115,8 @@ function wideSheetRows(page: GraphPage, cards: GraphCard[], trends: MetricTrend[
       if (y.value === null) return y.note || "Not disclosed";
       return y.approximate ? `${y.value}+` : y.value;
     });
-    const yearNotes = (m?.years ?? []).filter((y) => y.value !== null && y.note).map((y) => `${y.year}: ${y.note}`).join(" | ");
     return { section: page === "environmental" ? "Environment" : (SECTIONS[norm(card.title)] ?? "Social"), num: i + 1, label: m?.label ?? card.title, unit: m?.unit ?? "No.", values,
-      tail: [m?.source ?? "", m?.summary ?? "", yearNotes, card.id, m?.chartType ?? "bar", m?.polarity ?? "neutral", m?.percent ? "Yes" : "No", m?.title ?? ""] };
+      sources: splitSources(m?.source ?? "", years), notes: m?.summary ?? "", chart: [m?.chartType ?? "bar", m?.polarity ?? "neutral", m?.percent ? "Yes" : "No"] };
   });
   return { years, rows };
 }
@@ -115,7 +128,7 @@ export async function makeGraphWorkbook(page: GraphPage, cards: GraphCard[], tre
   const name = page === "social" ? "Social" : "Environmental";
   const { years, rows } = wideSheetRows(page, cards, trends);
   const sheet = wb.addWorksheet(WIDE_SHEET, { views: [{ state: "frozen", ySplit: 4, xSplit: 3 }] });
-  const headers = [...WIDE_LEAD, ...years, ...WIDE_TAIL];
+  const headers = [...WIDE_LEAD, ...years, "Change", "% change", ...years.map((y) => `Source ${y}`), "Notes", ...CHART_COLS];
   const nYears = years.length, firstYear = 5, lastYear = 4 + nYears, changeCol = lastYear + 1;
   const col = (n: number) => sheet.getColumn(n).letter;
   sheet.addRow([`Ramky Infrastructure Limited – ${name} ESG data: ${years[0]} to ${years[nYears - 1]} (Standalone)`]);
@@ -125,7 +138,7 @@ export async function makeGraphWorkbook(page: GraphPage, cards: GraphCard[], tre
   let lastSection = "";
   for (const r of rows) {
     if (r.section !== lastSection) { const sr = sheet.addRow([r.section]); sr.font = { name: "Arial", size: 11, bold: true, color: { argb: "FF166534" } }; sr.getCell(1).fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFDCFCE7" } }; lastSection = r.section; }
-    const row = sheet.addRow([r.section, String(r.num), r.label, r.unit, ...r.values, null, null, ...r.tail]);
+    const row = sheet.addRow([r.section, String(r.num), r.label, r.unit, ...r.values, null, null, ...r.sources, r.notes, ...r.chart]);
     const n = row.number;
     if (nYears >= 2) {
       const a = `${col(lastYear - 1)}${n}`, b = `${col(lastYear)}${n}`;
@@ -136,16 +149,17 @@ export async function makeGraphWorkbook(page: GraphPage, cards: GraphCard[], tre
     row.font = { name: "Arial", size: 11, color: { argb: "FF222222" } };
     for (let c = firstYear; c <= lastYear; c++) { const cell = row.getCell(c); cell.font = { name: "Arial", size: 11, color: { argb: "FF0000FF" } }; cell.numFmt = "#,##0.########"; }
     row.alignment = { vertical: "top", wrapText: true };
-    row.getCell(changeCol + 6).dataValidation = { type: "list", formulae: ['"bar,line"'], showErrorMessage: true };
-    row.getCell(changeCol + 7).dataValidation = { type: "list", formulae: ['"lower,higher,neutral"'], showErrorMessage: true };
-    row.getCell(changeCol + 8).dataValidation = { type: "list", formulae: ['"Yes,No"'], showErrorMessage: true, error: "Choose Yes or No" };
+    const chartCol = changeCol + 2 + nYears + 1;
+    row.getCell(chartCol).dataValidation = { type: "list", allowBlank: false, formulae: ['"bar,line"'], showErrorMessage: true, error: "Choose bar or line" };
+    row.getCell(chartCol + 1).dataValidation = { type: "list", allowBlank: false, formulae: ['"higher,lower,neutral"'], showErrorMessage: true, error: "Choose higher, lower or neutral" };
+    row.getCell(chartCol + 2).dataValidation = { type: "list", formulae: ['"Yes,No"'], showErrorMessage: true, error: "Choose Yes or No" };
   }
   sheet.getRow(1).font = { name: "Arial", size: 14, bold: true };
   sheet.getRow(2).font = { name: "Arial", size: 10, italic: true, color: { argb: "FF555555" } };
   const h = sheet.getRow(4);
   h.font = { name: "Arial", size: 11, bold: true, color: { argb: "FFFFFFFF" } }; h.height = 30; h.alignment = { vertical: "middle", wrapText: true };
   h.eachCell((cell) => { cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF166534" } }; });
-  const widths = [26, 6, 44, 10, ...years.map(() => 16), 14, 12, 36, 60, 40, 40, 12, 12, 12, 24];
+  const widths = [26, 6, 44, 10, ...years.map(() => 16), 14, 12, ...years.map(() => 36), 60, 12, 12, 12];
   widths.forEach((w, i) => { sheet.getColumn(i + 1).width = w; });
   const help = wb.addWorksheet("Instructions");
   const instructions = [
@@ -155,9 +169,9 @@ export async function makeGraphWorkbook(page: GraphPage, cards: GraphCard[], tre
     "Leave a year blank, or type text such as Not disclosed or Not tracked, when no figure exists — it is shown as unavailable, never as zero.",
     "Type a + after a number (e.g. 50+) for an approximate figure; no exact change is calculated for it.",
     "To add a year, insert a column before Change headed like FY 2026–27 and fill it for each metric. Change and % change compare the last two years and are not imported.",
-    "Year notes (optional): FY 2025–26: note text | FY 2024–25: other note. Notes = summary shown with the chart. Source = report page references.",
-    "Keep Metric ID unchanged; it links each row to a figure card on the website. New cards appear in a fresh download. Section rows are for reading only.",
-    "Chart type: bar or line. Direction: lower, higher or neutral (which way is better). Percentage: Yes or No. Blank Chart title keeps the default.",
+    "Source FY columns: report page references for each year (optional). Notes = summary shown with the chart (optional).",
+    "Keep the # (S.No) unchanged; it links each row to a figure card on the website, in the order shown in admin. Download a fresh sheet after adding, removing or reordering cards. Section rows are for reading only.",
+    "Chart type (bar or line), Direction (higher, lower or neutral — which way is better) and Percentage (Yes or No) are chosen from the drop-down in each cell.",
     "Upload previews every included chart before saving. Saving replaces all years for included metrics only; other metrics and the other page are preserved.",
     "Save as .xlsx. Sheets downloaded earlier in the one-row-per-year format are still accepted.",
   ];
@@ -166,21 +180,25 @@ export async function makeGraphWorkbook(page: GraphPage, cards: GraphCard[], tre
   return await wb.xlsx.writeBuffer() as ArrayBuffer;
 }
 
-/** Convert RIL-layout rows (header row + metric rows) into the per-year rows validated by parseGraphRows. */
-export function wideToGraphRows(headers: GraphRow, rows: GraphRow[]): GraphRow[] {
+/** Convert RIL-layout rows (header row + metric rows) into the per-year rows validated by parseGraphRows. # (S.No) maps to the card order; a legacy Metric ID column still wins when present. */
+export function wideToGraphRows(headers: GraphRow, rows: GraphRow[], cards: GraphCard[] = []): GraphRow[] {
   const h = headers.map((v) => text(v));
   const idx = (name: string) => h.findIndex((c) => norm(c) === norm(name));
-  const need = ["Data point", "Unit", "Source", "Notes", "Metric ID", "Chart type", "Direction", "Percentage"];
+  const need = ["#", "Data point", "Unit", "Notes", ...CHART_COLS];
   const missing = need.filter((n) => idx(n) < 0);
   if (missing.length) throw new Error(`Columns missing: ${missing.join(", ")}. Download the sample sheet and keep the headings in row 4.`);
   const yearCols = h.map((c, i) => ({ year: fyKey(c), i })).filter((y): y is { year: string; i: number } => !!y.year);
   if (!yearCols.length) throw new Error("No financial year columns found (headings like FY 2025–26)");
   if (new Set(yearCols.map((y) => y.year)).size !== yearCols.length) throw new Error("A financial year column appears twice");
-  const titleIdx = idx("Chart title"), notesIdx = idx("Year notes");
+  const sourceCols = h.map((c, i) => { const m = c.match(/^Source\s+(FY\s+\d{4}[–-]\d{2})$/i); const k = m?.[1] ? fyKey(m[1]) : null; return k ? { year: k, i } : null; }).filter((x): x is { year: string; i: number } => !!x);
+  const legacySource = idx("Source"), titleIdx = idx("Chart title"), notesIdx = idx("Year notes"), idIdx = idx("Metric ID"), numIdx = idx("#");
   const out: GraphRow[] = [];
   for (const r of rows) {
-    const id = text(r[idx("Metric ID")]), label = text(r[idx("Data point")]);
-    if (!id && !label) continue;
+    const label = text(r[idx("Data point")]), num = text(r[numIdx]);
+    if (!label && !num) continue;
+    const sn = /^\d+$/.test(num) ? Number(num) : NaN;
+    const id = (idIdx >= 0 ? text(r[idIdx]) : "") || (Number.isInteger(sn) && sn >= 1 ? cards[sn - 1]?.id ?? `#${num}` : `#${num}`);
+    const source = sourceCols.length ? sourceCols.map(({ year, i }) => ({ year, v: text(r[i]) })).filter((x) => x.v).map((x) => `${x.year}: ${x.v}`).join(" | ") : legacySource >= 0 ? text(r[legacySource]) : "";
     const yearNotes = new Map<string, string>();
     if (notesIdx >= 0) for (const part of text(r[notesIdx]).split("|")) {
       const m = part.trim().match(/^(FY\s+\d{4}[–-]\d{2})\s*:\s*(.*)$/);
@@ -198,7 +216,7 @@ export function wideToGraphRows(headers: GraphRow, rows: GraphRow[]): GraphRow[]
         else if (/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(s)) value = s;
         else if (s) note ||= s;
       }
-      out.push([id, label, year, value, note, approx ? "Yes" : "No", text(r[idx("Unit")]), titleIdx >= 0 ? text(r[titleIdx]) : "", text(r[idx("Chart type")]), text(r[idx("Direction")]), text(r[idx("Percentage")]), text(r[idx("Notes")]), text(r[idx("Source")])]);
+      out.push([id, label, year, value, note, approx ? "Yes" : "No", text(r[idx("Unit")]), titleIdx >= 0 ? text(r[titleIdx]) : "", text(r[idx("Chart type")]), text(r[idx("Direction")]), text(r[idx("Percentage")]), text(r[idx("Notes")]), source]);
     }
   }
   return out;
@@ -233,10 +251,10 @@ export async function readGraphWorkbook(buffer: ArrayBuffer, cards: GraphCard[])
   const wide = wb.getWorksheet(WIDE_SHEET);
   if (wide) {
     const all = sheetRows(wide, true);
-    const hi = all.findIndex((r) => r.some((v) => norm(text(v)) === "datapoint") && r.some((v) => norm(text(v)) === "metricid"));
+    const hi = all.findIndex((r) => r.some((v) => norm(text(v)) === "datapoint") && r.some((v) => text(v) === "#"));
     if (hi < 0) throw new Error(`Heading row not found in "${WIDE_SHEET}". Download the sample sheet and keep its headings.`);
     const headers = all[hi] ?? [];
-    return parseGraphRows([...GRAPH_COLUMNS], wideToGraphRows(headers, all.slice(hi + 1)), cards);
+    return parseGraphRows([...GRAPH_COLUMNS], wideToGraphRows(headers, all.slice(hi + 1), cards), cards);
   }
   const sheet = wb.getWorksheet("Graph Data");
   if (!sheet) throw new Error(`Missing "${WIDE_SHEET}" sheet. Download the sample sheet first.`);

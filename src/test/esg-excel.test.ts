@@ -23,7 +23,7 @@ describe("Excel Sustainability graphs", () => {
     expect(() => parseGraphRows(["Wrong", ...GRAPH_COLUMNS.slice(1)], rows(), cards)).toThrow("Columns do not match");
   });
   it("rejects a metric from the other page", () => {
-    expect(() => parseGraphRows([...GRAPH_COLUMNS], rows(), [{ id: "social-lives", title: "Lives" }])).toThrow("does not belong to this page");
+    expect(() => parseGraphRows([...GRAPH_COLUMNS], rows(), [{ id: "social-lives", title: "Lives" }])).toThrow("does not match");
   });
   it("rejects duplicate metric-year rows", () => {
     const r = rows(); const a = r[0]; if (!a) throw new Error("Missing fixture");
@@ -63,6 +63,23 @@ describe("Excel Sustainability graphs", () => {
   it("rejects percentages beyond 100", () => {
     const r = rows(); for (const a of r) { a[10] = "Yes"; }
     expect(() => parse(r)).toThrow("between 0 and 100");
+  });
+});
+
+describe("Client sample layout (# as S.No)", () => {
+  const h = ["Section", "#", "Data point", "Unit", "FY 2024–25", "FY 2025–26", "Change", "% change", "Source FY 2024–25", "Source FY 2025–26", "Notes", "Chart type", "Direction", "Percentage"];
+  it("maps # to the card and joins per-year sources", () => {
+    const out = parseGraphRows([...GRAPH_COLUMNS], wideToGraphRows(h, [["Environment", "1", "Energy", "GJ", 10, 12, null, null, "p.4", "p.9", "", "bar", "lower", "No"]], cards), cards)[0];
+    expect(out).toMatchObject({ metricId: cards[0]?.id, source: "FY 2024–25: p.4 | FY 2025–26: p.9" });
+  });
+  it("rejects a # with no matching card", () => {
+    expect(() => parseGraphRows([...GRAPH_COLUMNS], wideToGraphRows(h, [["Environment", "99", "Energy", "GJ", 10, 12, null, null, "", "", "", "bar", "lower", "No"]], cards), cards)).toThrow("does not match");
+  });
+  it("sample sheet has only the requested headings", async () => {
+    const ExcelJS = (await import("exceljs")).default; const wb = new ExcelJS.Workbook();
+    await wb.xlsx.load(await makeGraphWorkbook("social", cards, [trend]));
+    const row = wb.getWorksheet("ESG Data")!.getRow(4).values as unknown[];
+    expect(row.slice(1)).toEqual(h);
   });
 });
 
