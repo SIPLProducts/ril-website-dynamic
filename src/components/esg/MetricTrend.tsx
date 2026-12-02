@@ -1,4 +1,4 @@
-import { ComplianceRing, IsoBars } from "./Iso3D";
+import { ComplianceRing, IsoBars, IsoSegmentBars } from "./Iso3D";
 import { computeChange, formatTrendValue, type MetricTrend } from "@/lib/esg-metric-trends";
 
 const DIR_STYLE = {
@@ -33,7 +33,7 @@ export function MetricTrendToggle({ trend, environmental = false, social = false
       )}
       {(
         <div data-testid="metric-trend" className={social ? "mt-2" : "mt-4"}>
-          {segmented ? <SegmentBars trend={trend} /> : comparison && chartType !== "line" ? <IsoBars trend={trend} max={max} /> : chartType === "line" ? <LineChart trend={trend} max={max} compact={compact} social={social} color={change.direction === "worsened" ? "var(--destructive)" : change.direction === "improved" ? "var(--brand-green)" : "currentColor"} /> : <div role="img" aria-label={`${trend.label} by financial year${environmental ? ", bars with overlaid trend line" : ""}`} className={`relative ${compact ? "h-32" : social ? "h-24" : "h-44"} border-b border-l border-border pl-2`}>
+          {segmented ? (comparison ? <IsoSegmentBars trend={trend} /> : <SegmentBars trend={trend} />) : comparison && chartType !== "line" ? <IsoBars trend={trend} max={max} /> : chartType === "line" ? <LineChart trend={trend} max={max} compact={compact} social={social} color={change.direction === "worsened" ? "var(--destructive)" : change.direction === "improved" ? "var(--brand-green)" : "currentColor"} /> : <div role="img" aria-label={`${trend.label} by financial year${environmental ? ", bars with overlaid trend line" : ""}`} className={`relative ${compact ? "h-32" : social ? "h-24" : "h-44"} border-b border-l border-border pl-2`}>
             <div className="relative flex h-full items-end gap-3">
             {trend.years.map((p, i) => {
               const y = p.year;
@@ -60,12 +60,12 @@ export function MetricTrendToggle({ trend, environmental = false, social = false
             {environmental && <BarTrendOverlay trend={trend} max={max} />}
             </div>
           </div>}
-          {!(comparison && !segmented && chartType !== "line") && <div className="mt-1 flex gap-3 pl-2">
+          {!(comparison && (segmented || chartType !== "line")) && <div className="mt-1 flex gap-3 pl-2">
             {trend.years.map(({ year: y }) => (
               <p key={y} className={comparison ? "flex-1 text-center text-xs font-medium leading-relaxed text-muted-foreground" : "flex-1 text-center text-[10px] font-semibold text-muted-foreground"}>{y}</p>
             ))}
           </div>}
-          {segmented && <SegmentLegend trend={trend} />}
+          {segmented && !comparison && <SegmentLegend trend={trend} />}
           <p className={`${comparison ? (social ? "mt-2 inline-block rounded-sm px-2 py-1 text-[11px] font-medium leading-relaxed" : "mt-4 inline-block rounded-sm px-3 py-2 text-xs font-medium leading-relaxed") : "mt-3 inline-block rounded-sm px-2 py-1 text-xs font-semibold"} ${changeStyle}`}>
             {change.text}
             {!comparison && change.direction === "improved" && " · Positive"}

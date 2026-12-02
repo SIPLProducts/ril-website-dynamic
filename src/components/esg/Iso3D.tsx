@@ -113,3 +113,58 @@ export function ComplianceRing({ trend }: { trend: MetricTrend }) {
     </div>
   );
 }
+
+/** Grouped isometric columns: each year split into its stored segments (e.g. Men / Women); segment order maps to green then orange. */
+export function IsoSegmentBars({ trend }: { trend: MetricTrend }) {
+  const { ref, shown } = useReveal<HTMLDivElement>();
+  const [active, setActive] = useState<string | null>(null);
+  const uid = useId().replace(/:/g, "");
+  const names = [...new Set(trend.years.flatMap((p) => p.segments?.map((s) => s.label) ?? []))];
+  const max = Math.max(...trend.years.flatMap((p) => p.segments?.map((s) => s.value) ?? []), 1);
+  const n = trend.years.length || 1, m = names.length || 1;
+  const VW = 240, base = 168, plot = 112, d = 10, slot = (VW - 20) / n, gap = 6;
+  const W = Math.min(34, (slot - 16 - d - gap * (m - 1)) / m);
+  const groupW = W * m + gap * (m - 1) + d;
+  const tip = active ? (() => { const [yi, si] = active.split(":").map(Number); const p = trend.years[yi!]; const nm = names[si!]; const v = p?.segments?.find((s) => s.label === nm)?.value; return p && nm && v !== undefined ? `${p.year} · ${nm}: ${v.toLocaleString("en-IN")}` : null; })() : null;
+  return (
+    <div ref={ref} data-testid="metric-trend-3d-segments" className="relative">
+      <svg viewBox={`0 0 ${VW} 200`} className="h-auto w-full overflow-visible" role="img" aria-label={`${trend.label} by financial year: ${trend.years.map((p) => `${p.year} ${p.segments?.map((s) => `${s.label} ${s.value}`).join(", ")}`).join("; ")}`}>
+        <defs>
+          {PALETTE.map((c, i) => <linearGradient key={i} id={`${uid}f${i}`} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor={c.top} /><stop offset="0.35" stopColor={c.front} /><stop offset="1" stopColor={c.side} /></linearGradient>)}
+          <radialGradient id={`${uid}sh`}><stop offset="0" stopColor="var(--foreground)" stopOpacity="0.18" /><stop offset="1" stopColor="var(--foreground)" stopOpacity="0" /></radialGradient>
+        </defs>
+        <path d={`M8 ${base} L${VW - 8 - d} ${base} L${VW - 8} ${base - d / 2} L${8 + d} ${base - d / 2} Z`} fill="var(--muted)" opacity="0.7" />
+        <path d={`M8 ${base} L${VW - 8 - d} ${base}`} stroke="var(--border)" />
+        {trend.years.map((p, yi) => {
+          const gx = 10 + slot * yi + (slot - groupW) / 2;
+          return <g key={p.year}>
+            {names.map((nm, si) => {
+              const v = p.segments?.find((s) => s.label === nm)?.value ?? 0;
+              const c = PALETTE[si % PALETTE.length]!;
+              const key = `${yi}:${si}`, on = active === key;
+              const x = gx + si * (W + gap);
+              const h = Math.max((v / max) * plot, v === 0 ? 1.5 : 5), top = base - h;
+              const delay = (yi * m + si) * 0.12;
+              return <g key={nm} tabIndex={0} role="button" aria-label={`${p.year} ${nm}: ${v.toLocaleString("en-IN")}`}
+                onMouseEnter={() => setActive(key)} onMouseLeave={() => setActive(null)} onFocus={() => setActive(key)} onBlur={() => setActive(null)} onClick={() => setActive(on ? null : key)}
+                className="cursor-pointer outline-hidden">
+                <ellipse cx={x + W / 2 + d} cy={base - d / 4} rx={W * 0.9} ry={5} fill={`url(#${uid}sh)`} />
+                <g style={{ transformBox: "fill-box", transformOrigin: "50% 100%", transform: `scaleY(${shown ? 1 : 0}) translateY(${on ? -3 : 0}px)`, transition: `transform .9s cubic-bezier(.2,.8,.2,1) ${delay}s` }}>
+                  <rect x={x} y={top} width={W} height={h} fill={`url(#${uid}f${si % PALETTE.length})`} />
+                  <path d={`M${x + W} ${top} l${d} -${d / 2} v${h} l-${d} ${d / 2} Z`} fill={c.side} />
+                  <path d={`M${x} ${top} l${d} -${d / 2} h${W} l-${d} ${d / 2} Z`} fill={c.top} />
+                </g>
+                <text x={x + (W + d) / 2} y={top - d / 2 - 6} textAnchor="middle" style={{ opacity: shown ? 1 : 0, transition: `opacity .5s ${0.6 + delay}s` }} className="fill-foreground font-display text-[11px] font-bold tabular-nums">{v.toLocaleString("en-IN")}</text>
+              </g>;
+            })}
+            <text x={gx + groupW / 2} y={base + 18} textAnchor="middle" className="fill-muted-foreground text-[10px] font-medium">{p.year}</text>
+          </g>;
+        })}
+      </svg>
+      {tip && <div role="status" className="pointer-events-none absolute inset-x-2 top-0 z-10 rounded-sm border border-border bg-background/95 px-3 py-2 text-xs font-semibold text-foreground shadow-lg backdrop-blur-sm">{tip}</div>}
+      <div className="mt-1 flex justify-center gap-4">
+        {names.map((nm, i) => <span key={nm} className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground"><span className="size-2.5 rounded-[2px]" style={{ background: PALETTE[i % PALETTE.length]!.front }} />{nm}</span>)}
+      </div>
+    </div>
+  );
+}
