@@ -19,7 +19,6 @@ import { EsgRatingPanel } from "@/components/esg/EsgRatingPanel";
 import { ESG_SECTIONS } from "@/lib/esg-sections";
 import { getEsgPage } from "@/lib/esg-data.functions";
 import { computeChange, findTrendFor } from "@/lib/esg-metric-trends";
-import { inclusionPresentation } from "@/lib/esg-inclusion";
 import { groupSocialMetrics } from "@/lib/esg-social-groups";
 import { useSiteSettings } from "@/lib/site-settings.functions";
 import { esgLabel, orderSustainability, type PdfViewerSettings } from "@/lib/site-settings";
@@ -224,17 +223,13 @@ function EsgPage() {
               </h2>
               <div className={section.slug === "social" ? "mt-4 grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-[repeat(3,minmax(0,20rem))]" : "mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4"}>
                 {section.slug === "social" && groupSocialMetrics(group.metrics).map(({ metric, details }) => {
-                  const present = (m: typeof metric) => {
-                    const inc = group.title === "Inclusion & Responsible Business" ? inclusionPresentation(m, settings.esgTrends) : undefined;
-                    return { value: inc?.value ?? m.value, trend: inc ? inc.trend : findTrendFor(m, settings.esgTrends) };
-                  };
+                  const present = (m: typeof metric) => ({ value: m.value, trend: findTrendFor(m, settings.esgTrends) });
                   const main = present(metric);
                   return <SocialKpiCard key={metric.label} label={metric.label} value={main.value} trend={main.trend} details={details.map((d) => ({ label: d.label, value: present(d).value }))} />;
                 })}
                 {section.slug !== "social" && group.metrics.map((metric) => {
-                  const inclusion = section.slug === "social" && group.title === "Inclusion & Responsible Business" ? inclusionPresentation(metric, settings.esgTrends) : undefined;
-                  const trend = inclusion ? inclusion.trend : section.slug === "environmental" || section.slug === "social" ? findTrendFor(metric, settings.esgTrends) : undefined;
-                  const value = inclusion?.value ?? metric.value;
+                  const trend = section.slug === "environmental" || section.slug === "social" ? findTrendFor(metric, settings.esgTrends) : undefined;
+                  const value = metric.value;
                   const improved = trend && computeChange(trend).direction === "improved";
                   if (section.slug === "social") return <SocialKpiCard key={metric.label} label={metric.label} value={value} trend={trend} />;
                   return (
