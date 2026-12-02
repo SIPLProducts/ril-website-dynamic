@@ -32,10 +32,25 @@ export function friendlySmtpError(e: unknown, secrets: string[] = []): string {
   return msg;
 }
 
-export async function sendMail(c: MailCfg, m: MailMsg) {
+/** Give up on an unreachable mail server quickly so form submissions never hang for long. */
+export const SMTP_TIMEOUT_MS = 8000;
+
+// Overall cap leaves room to upload a 5 MB resume once connected.
+const SEND_CAP_MS = 25000;
+function withTimeout<T>(p: Promise<T>, ms = SEND_CAP_MS): Promise<T> {
+  let t: ReturnType<typeof setTimeout>;
+  const timer = new Promise<never>((_, rej) => { t = setTimeout(() => rej(Object.assign(new Error("SMTP connection timeout"), { code: "ETIMEDOUT" })), ms); });
+  return Promise.race([p, timer]).finally(() => clearTimeout(t));
+}
+
+export function sendMail(c: MailCfg, m: MailMsg) {
+  return withTimeout(sendMailRaw(c, m));
+}
+
+async function sendMailRaw(c: MailCfg, m: MailMsg) {
   if (isNode) {
     const mod: any = await loadNodemailer();
-    const t = (mod.default ?? mod).createTransport({ host: c.host, port: c.port, secure: c.secure, auth: { user: c.username, pass: c.password } });
+    const t = (mod.default ?? mod).createTransport({ host: c.host, port: c.port, secure: c.secure, auth: { user: c.username, pass: c.password }, connectionTimeout: SMTP_TIMEOUT_MS, greetingTimeout: SMTP_TIMEOUT_MS, socketTimeout: SMTP_TIMEOUT_MS * 2 });
     await t.sendMail({
       from: { name: m.from.name, address: m.from.email }, to: m.to, cc: m.cc?.length ? m.cc : undefined,
       replyTo: m.replyTo ? { name: m.replyTo.name, address: m.replyTo.email } : undefined, subject: m.subject, html: m.html,
