@@ -294,7 +294,8 @@ function EsgPage() {
           </div>
         </section>
           </>);
-          return detailFirst ? <>{detailBlock}{metricsBlock}</> : <>{metricsBlock}{detailBlock}</>;
+          const hasDetail = section.accordions.length > 0;
+          return detailFirst ? <>{hasDetail && detailBlock}{metricsBlock}</> : <>{metricsBlock}{hasDetail && detailBlock}</>;
         })()}
 
         {/* Reports (ESG Reporting tab only) */}
