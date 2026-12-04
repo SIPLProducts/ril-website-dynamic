@@ -41,8 +41,8 @@ const SIDE_IMAGES: Record<string, string> = {
   policies: policiesImage.url,
 };
 
-/** Pillar pages show In Detail first, then "Highlights | Key Metrics" without a period. */
-const DETAIL_FIRST = new Set(["environmental", "social", "governance"]);
+/** These pages show In Detail first, then the metrics block. */
+const DETAIL_FIRST = new Set(["environmental", "social", "governance", "esg-reporting"]);
 
 export const Route = createFileRoute("/esg/$slug")({
   loader: async ({ params }) => {
