@@ -5,6 +5,7 @@
 //     React/TanStack dedupe, error logger plugins, and sandbox detection (port/host/strictPort).
 // You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
+import { selfHostedAssets } from "./scripts/self-hosted-assets";
 
 // Inside Lovable the build is always forced to its own hosting target.
 // Anywhere else (your laptop / self-hosted server), `npm run build` produces a
@@ -30,6 +31,7 @@ export default defineConfig({
         // was opened with (private IP, public IP or domain). Nginx forwards /auth/v1,
         // /rest/v1, /storage/v1 to the backend. Server-side code uses SUPABASE_URL.
         vite: {
+          plugins: [selfHostedAssets(process.cwd())],
           define: {
             "import.meta.env.VITE_SUPABASE_URL":
               "(typeof window !== 'undefined' ? window.location.origin : process.env.SUPABASE_URL)",

@@ -78,6 +78,16 @@ Admin → Email Configuration: enter your company SMTP host/port/user/password �
 ## Updating the site later
 Laptop: `npm run build && tar -czf ril-dist.tar.gz dist` → upload → server: `bash deploy.sh`.
 
+### Self-contained images and logos
+The repository includes actual built-in images and video in `src/assets/self-hosted/`. On self-hosted builds, image pointer imports resolve to real local files through Vite; no Lovable address is used by those imports. After a successful build, legacy database and seed image paths are copied from these files into `dist/public/__l5e/` without internet access. The old paths are retained only for compatibility; Nginx serves actual files locally, not a Lovable proxy. Missing images stop the build instead of producing an incomplete release. Existing PDFs retain separate build-time downloads because some exceed the repository's per-file size limit; the workstation needs internet for those documents, but deployed images need no Lovable connection.
+
+1. Pull the latest source including `src/assets/self-hosted/`, then run `npm install` and `npm run build` on your workstation.
+2. Package the **entire** `dist/` directory (including `dist/public/__l5e/` and `dist/public/assets/`) and upload it; do not deploy only the JavaScript files.
+3. Run the existing `bash deploy.sh` on the client server. In each active Nginx server block (HTTP/HTTPS and any domain-specific block), `/__l5e/` must serve `frontend/dist/public` locally using the block in `deploy/nginx/ril.conf`, not proxy to Lovable. Keep the existing certificate, domain, backend and admin restrictions unchanged; run `sudo nginx -t` before reloading.
+4. Hard-refresh and check header/footer logos, ESG page photos, and an existing document on the private IP, public IP and client domain. Check that image responses have an image content type, not HTML.
+
+This does not transfer admin-uploaded files from another installation. Those still require their bytes in the client's private storage and continue to use same-origin `/files/` URLs with the existing privacy checks. No database migration is needed for this packaging fix.
+
 ### Uploaded-image update
 Rebuild and deploy the latest website code; no SQL migration is needed for this update. Published uploaded images and documents now use `/files/<path>` on the visitor's current address. Nginx must proxy `/files/` to the Node website (port 3000), like other website requests, without rewriting or redirecting it to port 8000. The website's server-only backend URL and service key must point to the self-hosted backend. Existing uploaded bytes must already be present there; this update does not copy missing files between installations. Private resumes and unpublished uploads remain inaccessible from this public endpoint. This does not remove browser certificate warnings when accessing HTTPS through an IP not covered by the certificate.
 

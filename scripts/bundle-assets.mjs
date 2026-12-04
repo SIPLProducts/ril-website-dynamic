@@ -1,49 +1,43 @@
-// Self-hosting: copy every /__l5e/assets-v1/... file referenced by the app or SQL seeds into
-// dist/public so the server serves them locally (no outbound internet needed).
-// Retries slow downloads and never fails the build (set SKIP_ASSET_BUNDLE=1 to skip).
-import { readdirSync, readFileSync, statSync, mkdirSync, writeFileSync, existsSync } from "node:fs";
-import { join, dirname } from "node:path";
+// Preserve database/seed URLs as local static files. No network or Lovable host needed.
+import { copyFileSync, mkdirSync, existsSync, readFileSync, writeFileSync } from "node:fs";
+import { join, dirname, resolve } from "node:path";
+import { localAssetFile, requiredAssetUrls } from "./local-assets.mjs";
 
-if (process.env.SKIP_ASSET_BUNDLE === "1") { console.log("Asset bundling skipped"); process.exit(0); }
-const ORIGINS = [process.env.ASSET_ORIGIN || "https://ril-website-dynamic.lovable.app",
-  "https://id-preview--a0d81829-f7da-46aa-90b9-e21b318b353f.lovable.app"];
-const OUT = "dist/public";
-const RE = /\/__l5e\/assets-v1\/[0-9a-f-]{36}\/[^"'\s)<>\\]+/g;
-const urls = new Set();
-function walk(d) {
-  if (!existsSync(d)) return;
-  for (const f of readdirSync(d)) {
-    const p = join(d, f);
-    if (f === "node_modules" || f === ".git" || f === "dist") continue;
-    if (statSync(p).isDirectory()) walk(p);
-    else if (/\.(json|tsx?|sql|css|mjs|js)$/.test(f)) for (const m of readFileSync(p, "utf8").matchAll(RE)) urls.add(m[0]);
+if (process.env.LOVABLE_SANDBOX === "1" || process.env.SANDBOX_IMAGE) {
+  console.log("Lovable hosting uses its existing asset delivery.");
+} else {
+  const root = process.cwd();
+  const output = resolve(process.env.ASSET_OUTPUT_DIR || "dist/public");
+  const allUrls = requiredAssetUrls(root);
+  const urls = allUrls.filter((url) => !/\.pdf$/i.test(url));
+  // Validate the entire set before copying; never silently ship missing files.
+  const files = urls.map((url) => ({ url, source: localAssetFile(root, url) }));
+  for (const { url, source } of files) {
+    const destination = join(output, decodeURIComponent(url));
+    mkdirSync(dirname(destination), { recursive: true });
+    copyFileSync(source, destination);
+  }
+  console.log(`Bundled ${files.length}/${urls.length} local images & files into ${output}; no downloads needed.`);
+  // Only pre-existing PDFs need network access at build time; never images/logos.
+  if (!process.argv.includes("--media-only")) {
+    const origins = [process.env.ASSET_ORIGIN, "https://id-preview--a0d81829-f7da-46aa-90b9-e21b318b353f.lovable.app", "https://ril-website-dynamic.lovable.app"].filter(Boolean);
+    for (const url of allUrls.filter((value) => /\.pdf$/i.test(value))) {
+      const destination = join(output, decodeURIComponent(url));
+      if (existsSync(destination) && readFileSync(destination).subarray(0, 5).toString() === "%PDF-") continue;
+      let saved = false;
+      for (const origin of origins) {
+        try {
+          const response = await fetch(origin + url, { signal: AbortSignal.timeout(60000) });
+          if (!response.ok) continue;
+          const bytes = Buffer.from(await response.arrayBuffer());
+          if (bytes.subarray(0, 5).toString() !== "%PDF-") continue;
+          mkdirSync(dirname(destination), { recursive: true });
+          writeFileSync(destination, bytes);
+          saved = true;
+          break;
+        } catch { /* Try the next document source. */ }
+      }
+      if (!saved) throw new Error(`Cannot package existing PDF: ${url}. Retry with an accessible ASSET_ORIGIN.`);
+    }
   }
 }
-["src", "drizzle", "deploy", "supabase"].forEach(walk);
-
-async function download(u) {
-  let last;
-  for (const origin of ORIGINS) for (let i = 0; i < 3; i++) {
-    try {
-      const r = await fetch(origin + u, { signal: AbortSignal.timeout(60000) });
-      if (!r.ok) throw new Error("HTTP " + r.status);
-      return Buffer.from(await r.arrayBuffer());
-    } catch (e) { last = e; await new Promise((s) => setTimeout(s, 1500)); }
-  }
-  throw last;
-}
-
-let ok = 0; const failed = [];
-for (const u of urls) {
-  const dest = join(OUT, decodeURIComponent(u));
-  if (existsSync(dest)) { ok++; continue; }
-  try {
-    const buf = await download(u);
-    mkdirSync(dirname(dest), { recursive: true });
-    writeFileSync(dest, buf);
-    ok++;
-  } catch (e) { failed.push(u); console.warn("SKIPPED (will retry next build)", u, e?.message); }
-}
-console.log(`Bundled ${ok}/${urls.size} images & files into ${OUT}/__l5e (${failed.length} skipped)`);
-if (failed.length) console.log("Build is still OK. Run npm run build again to fetch the skipped files.");
-process.exitCode = 0;
