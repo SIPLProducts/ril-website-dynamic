@@ -325,7 +325,7 @@ function DocList({ docs, onView, detailed, familiarization = false, regulation46
                 const policy = resolveRegulation46Policy(d, policies);
                 if (policy.kind === "pdf") return (
                   <Button asChild variant="outline" size="sm" className="rounded-sm border-brand-blue text-brand-blue hover:bg-brand-blue hover:text-primary-foreground">
-                    <a href={policy.url} aria-label={`View ${d.title}`}><Eye className="size-3.5" /> View</a>
+                    <a href={policy.url} target="_blank" rel="noopener noreferrer" aria-label={`View ${d.title}`}><Eye className="size-3.5" /> View</a>
                   </Button>
                 );
                 if (policy.kind === "page") return (
@@ -343,7 +343,7 @@ function DocList({ docs, onView, detailed, familiarization = false, regulation46
               if (!d.url || /^na$/i.test(d.url.trim())) return d.url ? <span className="text-xs font-semibold text-muted-foreground">Not applicable</span> : null;
               const internal = internalPath(d.url);
               if (internal) return (
-                <a href={internal} className="inline-flex items-center gap-1.5 rounded-sm bg-brand-blue px-3 py-1.5 text-xs font-semibold text-primary-foreground hover:opacity-90">
+                <a href={internal} target={documentOpenTarget(internal)} rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-sm bg-brand-blue px-3 py-1.5 text-xs font-semibold text-primary-foreground hover:opacity-90">
                   Open <ArrowRight className="size-3.5" />
                 </a>
               );
@@ -375,6 +375,10 @@ const LINKS: [RegExp, string, string][] = [
   [/details of business/i, "financials", "quarterly-results"],
 ];
 /** Admin-entered page links such as "/#businesses" or "/investors?cat=…" open on this site's own address. */
+export function documentOpenTarget(url: string): "_blank" | undefined {
+  return /\.pdf(?:[?#]|$)/i.test(url.trim()) || /^\/(?:__l5e\/assets-v1|files)\//i.test(url.trim()) ? "_blank" : undefined;
+}
+
 function internalPath(url: string) {
   const u = url.trim();
   if (u.startsWith("/") && !u.startsWith("//") && !u.startsWith("/files/")) return u;
