@@ -569,7 +569,10 @@ export function Journey() {
             const Icon = JOURNEY_ICONS[m.icon || ""] ?? JOURNEY_ICONS[JOURNEY_ICON_ORDER[i % 6] ?? "flag"] ?? Flag;
             const step = JOURNEY_STEPS[i % JOURNEY_STEPS.length] ?? "lg:mt-0";
             return (
-              <article key={i} className={`min-w-0 overflow-hidden bg-card shadow-md ${step}`}>
+              <article
+                key={i}
+                className={`journey-card relative min-w-0 overflow-hidden bg-card ${step}`}
+              >
                 {m.image && <img src={m.image} alt={plainText(String(m.title ?? ""))} loading="lazy" className="aspect-[5/4] w-full object-cover" />}
                 <div className={`flex items-center justify-between px-5 py-3 text-primary-foreground ${JOURNEY_BANDS[i % 3]}`}>
                   <span className="font-display text-2xl font-bold"><Formatted text={m.year} /></span>
