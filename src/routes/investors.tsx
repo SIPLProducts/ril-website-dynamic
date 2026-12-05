@@ -12,6 +12,7 @@ import { Scale, UserRound } from "lucide-react";
 import { resolveIn, rollingFyLabels, withDocuments, type IrContact, type IrDocument, type IrSubTab } from "@/lib/investor-relations";
 import { irDataQuery } from "@/lib/ir-data.functions";
 import { publishedFileUrl } from "@/lib/file-url";
+import { brandedDocumentHref } from "@/lib/investor-document";
 import { Button } from "@/components/ui/button";
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@/components/ui/accordion";
 import { resolveRegulation46Policy } from "@/lib/regulation46-policy";
@@ -206,7 +207,7 @@ function YearWise({ tab, onView }: { tab: IrSubTab; onView: (d: IrDocument) => v
                           return (
                             <div key={qt}>
                               <p className="bg-surface px-5 py-2 text-xs font-bold uppercase tracking-wider text-muted-foreground">{qt}</p>
-                              <DocList docs={qd} onView={onView} />
+                              <DocList docs={qd} onView={onView} quarterlyResults={tab.slug === "quarterly-results"} />
                             </div>
                           );
                         })
@@ -285,7 +286,7 @@ function Repository({ tab, onView, policies, current }: { tab: IrSubTab; onView:
   );
 }
 
-function DocList({ docs, onView, detailed, familiarization = false, regulation46 = false, policies = [], current }: { docs: IrDocument[]; onView: (d: IrDocument) => void; detailed?: boolean; familiarization?: boolean; regulation46?: boolean; policies?: IrDocument[]; current?: { cat: string; sub: string } }) {
+function DocList({ docs, onView, detailed, familiarization = false, regulation46 = false, quarterlyResults = false, policies = [], current }: { docs: IrDocument[]; onView: (d: IrDocument) => void; detailed?: boolean; familiarization?: boolean; regulation46?: boolean; quarterlyResults?: boolean; policies?: IrDocument[]; current?: { cat: string; sub: string } }) {
   return (
     <ul className="divide-y divide-border">
       {docs.map((d) => (
@@ -321,11 +322,19 @@ function DocList({ docs, onView, detailed, familiarization = false, regulation46
           </div>
           <div className="flex shrink-0 gap-2 sm:self-start">
             {!/composition of board committees/i.test(d.title) && (() => {
+              if (quarterlyResults) {
+                const href = brandedDocumentHref(d.url, d.title);
+                return href ? (
+                  <Button asChild size="sm" className="rounded-sm bg-brand-blue text-primary-foreground hover:bg-brand-blue/90">
+                    <a href={href} target="_blank" rel="noopener noreferrer" aria-label={`Open ${d.title}`}>Open <ArrowRight className="size-3.5" /></a>
+                  </Button>
+                ) : <span className="text-xs text-muted-foreground">Document unavailable</span>;
+              }
               if (regulation46) {
                 const policy = resolveRegulation46Policy(d, policies);
                 if (policy.kind === "pdf") return (
                   <Button asChild variant="outline" size="sm" className="rounded-sm border-brand-blue text-brand-blue hover:bg-brand-blue hover:text-primary-foreground">
-                    <a href={policy.url} target="_blank" rel="noopener noreferrer" aria-label={`View ${d.title}`}><Eye className="size-3.5" /> View</a>
+                    <a href={brandedDocumentHref(policy.url, d.title) ?? policy.url} target="_blank" rel="noopener noreferrer" aria-label={`View ${d.title}`}><Eye className="size-3.5" /> View</a>
                   </Button>
                 );
                 if (policy.kind === "page") return (
@@ -343,7 +352,7 @@ function DocList({ docs, onView, detailed, familiarization = false, regulation46
               if (!d.url || /^na$/i.test(d.url.trim())) return d.url ? <span className="text-xs font-semibold text-muted-foreground">Not applicable</span> : null;
               const internal = internalPath(d.url);
               if (internal) return (
-                <a href={internal} target={documentOpenTarget(internal)} rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-sm bg-brand-blue px-3 py-1.5 text-xs font-semibold text-primary-foreground hover:opacity-90">
+                <a href={documentOpenTarget(internal) ? brandedDocumentHref(internal, d.title) ?? internal : internal} target={documentOpenTarget(internal)} rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-sm bg-brand-blue px-3 py-1.5 text-xs font-semibold text-primary-foreground hover:opacity-90">
                   Open <ArrowRight className="size-3.5" />
                 </a>
               );
@@ -437,7 +446,7 @@ function Viewer({ doc, onClose }: { doc: IrDocument; onClose: () => void }) {
         <div className="flex items-center gap-3 border-b border-border px-4 py-3">
           <FileText className="size-5 shrink-0 text-brand-orange" />
           <p className="min-w-0 flex-1 truncate text-sm font-semibold">{doc.title}</p>
-          <a href={doc.url} target="_blank" rel="noreferrer" className="hidden items-center gap-1 text-xs text-brand-blue hover:underline sm:inline-flex"><ExternalLink className="size-3.5" /> New tab</a>
+          <a href={brandedDocumentHref(doc.url, doc.title) ?? doc.url} target="_blank" rel="noreferrer" className="hidden items-center gap-1 text-xs text-brand-blue hover:underline sm:inline-flex"><ExternalLink className="size-3.5" /> New tab</a>
           <button onClick={onClose} aria-label="Close viewer" className="rounded-sm p-1 hover:bg-surface"><X className="size-5" /></button>
         </div>
         <iframe src={doc.url} title={doc.title} className="flex-1 bg-surface" />

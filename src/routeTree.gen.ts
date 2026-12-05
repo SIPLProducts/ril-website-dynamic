@@ -14,6 +14,7 @@ import { Route as AccoladesRouteImport } from './routes/accolades'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as CareersRouteImport } from './routes/careers'
 import { Route as CurrentPositionsRouteImport } from './routes/current-positions'
+import { Route as DocumentRouteImport } from './routes/document'
 import { Route as HistoryMilestonesRouteImport } from './routes/history-milestones'
 import { Route as InvestorsRouteImport } from './routes/investors'
 import { Route as LifeAtRamkyRouteImport } from './routes/life-at-ramky'
@@ -86,6 +87,11 @@ const CareersRoute = CareersRouteImport.update({
 const CurrentPositionsRoute = CurrentPositionsRouteImport.update({
   id: '/current-positions',
   path: '/current-positions',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DocumentRoute = DocumentRouteImport.update({
+  id: '/document',
+  path: '/document',
   getParentRoute: () => rootRouteImport,
 } as any)
 const HistoryMilestonesRoute = HistoryMilestonesRouteImport.update({
@@ -344,6 +350,7 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AdminRouteWithChildren
   '/careers': typeof CareersRoute
   '/current-positions': typeof CurrentPositionsRoute
+  '/document': typeof DocumentRoute
   '/history-milestones': typeof HistoryMilestonesRoute
   '/investors': typeof InvestorsRoute
   '/life-at-ramky': typeof LifeAtRamkyRoute
@@ -398,6 +405,7 @@ export interface FileRoutesByTo {
   '/accolades': typeof AccoladesRoute
   '/careers': typeof CareersRoute
   '/current-positions': typeof CurrentPositionsRoute
+  '/document': typeof DocumentRoute
   '/history-milestones': typeof HistoryMilestonesRoute
   '/investors': typeof InvestorsRoute
   '/life-at-ramky': typeof LifeAtRamkyRoute
@@ -454,6 +462,7 @@ export interface FileRoutesById {
   '/admin': typeof AdminRouteWithChildren
   '/careers': typeof CareersRoute
   '/current-positions': typeof CurrentPositionsRoute
+  '/document': typeof DocumentRoute
   '/history-milestones': typeof HistoryMilestonesRoute
   '/investors': typeof InvestorsRoute
   '/life-at-ramky': typeof LifeAtRamkyRoute
@@ -511,6 +520,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/careers'
     | '/current-positions'
+    | '/document'
     | '/history-milestones'
     | '/investors'
     | '/life-at-ramky'
@@ -565,6 +575,7 @@ export interface FileRouteTypes {
     | '/accolades'
     | '/careers'
     | '/current-positions'
+    | '/document'
     | '/history-milestones'
     | '/investors'
     | '/life-at-ramky'
@@ -620,6 +631,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/careers'
     | '/current-positions'
+    | '/document'
     | '/history-milestones'
     | '/investors'
     | '/life-at-ramky'
@@ -676,6 +688,7 @@ export interface RootRouteChildren {
   AdminRoute: typeof AdminRouteWithChildren
   CareersRoute: typeof CareersRoute
   CurrentPositionsRoute: typeof CurrentPositionsRoute
+  DocumentRoute: typeof DocumentRoute
   HistoryMilestonesRoute: typeof HistoryMilestonesRoute
   InvestorsRoute: typeof InvestorsRoute
   LifeAtRamkyRoute: typeof LifeAtRamkyRoute
@@ -726,6 +739,13 @@ declare module '@tanstack/react-router' {
       path: '/current-positions'
       fullPath: '/current-positions'
       preLoaderRoute: typeof CurrentPositionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/document': {
+      id: '/document'
+      path: '/document'
+      fullPath: '/document'
+      preLoaderRoute: typeof DocumentRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/history-milestones': {
@@ -1151,6 +1171,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminRoute: AdminRouteWithChildren,
   CareersRoute: CareersRoute,
   CurrentPositionsRoute: CurrentPositionsRoute,
+  DocumentRoute: DocumentRoute,
   HistoryMilestonesRoute: HistoryMilestonesRoute,
   InvestorsRoute: InvestorsRoute,
   LifeAtRamkyRoute: LifeAtRamkyRoute,
