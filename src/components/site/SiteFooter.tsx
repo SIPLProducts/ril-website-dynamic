@@ -1,5 +1,6 @@
 import { imageFrameStyle } from "@/lib/image-display";
 import { useSiteSettings } from "@/lib/site-settings.functions";
+import { orderSustainability } from "@/lib/site-settings";
 import { AdjustableImage } from "@/components/site/AdjustableImage";
 import { Formatted } from "@/components/site/Formatted";
 import { ExternalLink, Mail, MapPin, Phone } from "lucide-react";
@@ -76,7 +77,9 @@ const FALLBACK_COMPANIES = [
 ] as const;
 
 export function SiteFooter({ sustainabilityOnly = false }: { sustainabilityOnly?: boolean }) {
-  const imageDisplays = useSiteSettings().imageDisplays;
+  const siteSettings = useSiteSettings();
+  const imageDisplays = siteSettings.imageDisplays;
+  const esgSections = orderSustainability(ESG_SECTIONS, siteSettings.sustainabilityNav);
   const { data } = useQuery(footerQuery());
   const st = data?.settings;
   const autoscroll = st?.groupAutoscroll ?? true;
@@ -134,12 +137,12 @@ export function SiteFooter({ sustainabilityOnly = false }: { sustainabilityOnly?
             )}
           </div>
 
-          <div className="grid gap-x-6 gap-y-10 sm:grid-cols-2 xl:grid-cols-[1fr_1fr_1fr_1.3fr]">
+          <div className="grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
             {sustainabilityOnly ? (
-              <div className="sm:col-span-2 xl:col-span-4">
+              <div className="sm:col-span-2 lg:col-span-3 xl:col-span-5">
                 <h3 className="text-xs font-semibold uppercase tracking-[0.18em] text-footer-accent">Sustainability</h3>
                 <ul className="mt-4 grid gap-3 sm:grid-cols-2">
-                  {ESG_SECTIONS.map((section) => (
+                  {esgSections.map((section) => (
                     <li key={section.slug}>
                       <Link to="/esg/$slug" params={{ slug: section.slug }} className="text-sm text-muted-foreground transition-colors hover:text-footer-accent"><Formatted text={section.title} /></Link>
                     </li>
@@ -171,6 +174,20 @@ export function SiteFooter({ sustainabilityOnly = false }: { sustainabilityOnly?
                 </ul>
               </div>
             ))}
+            {!sustainabilityOnly && (
+              <div>
+                <h3 className="text-xs font-semibold uppercase tracking-[0.18em] text-footer-accent">
+                  <Link to="/sustainability" className="hover:text-brand-orange">Sustainability</Link>
+                </h3>
+                <ul className="mt-4 space-y-2.5">
+                  {esgSections.map((section) => (
+                    <li key={section.slug}>
+                      <Link to="/esg/$slug" params={{ slug: section.slug }} className="text-sm text-muted-foreground transition-colors hover:text-footer-accent">{section.title}</Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
           </div>
         </div>
 
