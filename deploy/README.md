@@ -77,6 +77,7 @@ Admin → Email Configuration: enter your company SMTP host/port/user/password �
 
 ## Updating the site later
 Laptop: `npm run build && tar -czf ril-dist.tar.gz dist` → upload → server: `bash deploy.sh`.
+`deploy.sh` also grants Nginx read/traverse access to `dist/` and its parent folders, so images and PDFs keep working after every deployment.
 
 ### Self-contained images and logos
 The repository includes actual built-in images and video in `src/assets/self-hosted/`. On self-hosted builds, image pointer imports resolve to real local files through Vite; no Lovable address is used by those imports. After a successful build, legacy database and seed image paths are copied from these files into `dist/public/__l5e/` without internet access. The old paths are retained only for compatibility; Nginx serves actual files locally, not a Lovable proxy. Missing images stop the build instead of producing an incomplete release. Existing PDFs retain separate build-time downloads because some exceed the repository's per-file size limit; the workstation needs internet for those documents, but deployed images need no Lovable connection.

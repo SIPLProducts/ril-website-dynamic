@@ -10,7 +10,9 @@ if [ -f ril-dist.tar.gz ]; then
 fi
 [ -f dist/server/index.mjs ] || { echo "dist/server/index.mjs missing - upload a full build"; exit 1; }
 [ -d node_modules/nodemailer ] || npm install --no-save --no-package-lock nodemailer@6
-chmod -R o+rX dist/public
+# Nginx (www-data) must traverse every parent folder and read all of dist, whatever umask the uploader had.
+sudo chmod o+x /apps /apps/website /apps/website/ril-website /apps/website/ril-website/frontend 2>/dev/null || true
+sudo chmod -R o+rX dist
 pm2 delete ril-website >/dev/null 2>&1 || true
 pm2 start ecosystem.config.cjs && pm2 save
 sudo nginx -t && sudo systemctl reload nginx
