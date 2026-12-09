@@ -260,6 +260,13 @@
       "when": 1796038688770,
       "tag": "0036_reg46_independent_director_terms_policies",
       "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1796830998614,
+      "tag": "0037_footer_company_history_strength",
+      "breakpoints": true
     }
   ]
 }

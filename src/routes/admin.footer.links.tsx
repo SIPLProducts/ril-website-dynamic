@@ -38,6 +38,7 @@ const SITE_PAGES: { label: string; href: string }[] = [
   { label: "Clientele", href: "/about/clientele" },
   { label: "Partners & Subsidiaries", href: "/about/partners/subsidiaries" },
   { label: "History & Milestones", href: "/history-milestones" },
+  { label: "Strength & Strategies", href: "/about/strength-strategies" },
   { label: "Senior Management", href: "/senior-management" },
   { label: "Life at Ramky", href: "/life-at-ramky" },
   { label: "Current Positions", href: "/current-positions" },

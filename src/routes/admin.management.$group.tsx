@@ -174,7 +174,7 @@ function PersonDialog({ group, row, taken, nextOrder, onClose, onSaved }: { grou
     try {
       const image_url = file ? await uploadImage(file) : row?.image_url ?? null;
       const sections = Object.fromEntries(g.sections.map((s) => [s.key, toParagraphs(texts[s.key] ?? "")]));
-      const payload = { grp: group, slug: finalSlug, name: name.trim(), designation: designation.trim(), image_url, published, sections: sections as unknown as Json };
+      const payload = { grp: group, slug: finalSlug, name: name.trim(), designation: designation.trim(), image_url, published, sections: sections as unknown as NonNullable<Json> };
       const { error } = row
         ? await supabase.from("management_people").update(payload).eq("id", row.id)
         : await supabase.from("management_people").insert({ ...payload, sort_order: nextOrder });

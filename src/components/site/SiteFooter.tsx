@@ -21,6 +21,8 @@ const FALLBACK_COLUMNS: { title: string; links: { label: string; href: string }[
     title: "Company",
     links: [
       { label: "About Us", href: "/#about" },
+      { label: "History & Milestones", href: "/history-milestones" },
+      { label: "Strength & Strategies", href: "/about/strength-strategies" },
       { label: "Management", href: "/#management" },
       { label: "Awards & Accreditations", href: "/accolades" },
       { label: "Media", href: "/media" },
