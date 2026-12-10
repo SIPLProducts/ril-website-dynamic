@@ -107,6 +107,17 @@ function AboutSectionPage() {
             </div>
 
             <nav aria-label="More about Ramky" className="border-t border-border">
+              <Link
+                to="/history-milestones"
+                className="group flex items-center justify-between gap-5 border-b border-border py-5"
+                activeProps={{ className: "text-brand-blue" }}
+              >
+                <span className="flex items-center gap-4">
+                  <span className="font-display text-xs font-bold text-muted-foreground">01</span>
+                  <span className="font-display text-base font-semibold">History &amp; Milestones</span>
+                </span>
+                <ArrowUpRight className="size-4 shrink-0 text-brand-orange transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              </Link>
               {ABOUT_SECTIONS.map((item, index) => (
                 <Link
                   key={item.slug}
@@ -117,7 +128,7 @@ function AboutSectionPage() {
                 >
                   <span className="flex items-center gap-4">
                     <span className="font-display text-xs font-bold text-muted-foreground">
-                      {String(index + 1).padStart(2, "0")}
+                      {String(index + 2).padStart(2, "0")}
                     </span>
                     <span className="font-display text-base font-semibold"><Formatted text={item.title} /></span>
                   </span>
