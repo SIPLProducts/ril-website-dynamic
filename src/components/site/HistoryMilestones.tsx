@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, Pause, Play } from "lucide-react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 export const DEFAULT_MILESTONES = [
@@ -24,63 +24,32 @@ export const DEFAULT_MILESTONES = [
 export function HistoryMilestones({ items }: { items?: { year: string; text: string }[] }) {
   const MILESTONES = items?.length ? items : DEFAULT_MILESTONES;
   const [index, setActive] = useState(0);
-  const [playing, setPlaying] = useState(false);
-  const [hovered, setHovered] = useState(false);
-  const [visible, setVisible] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
-  const sectionRef = useRef<HTMLElement>(null);
   const total = MILESTONES.length;
   const active = Math.min(index, total - 1);
   const railRef = useRef<HTMLDivElement>(null);
   const touchX = useRef<number | null>(null);
   const current = MILESTONES[active] ?? DEFAULT_MILESTONES[0];
+  const marquee = !reducedMotion && total > 1;
 
-  const fromHover = useRef(false);
-
-  const go = (i: number, hover = false) => {
-    setPlaying(false);
-    fromHover.current = hover;
-    setActive(Math.max(0, Math.min(total - 1, i)));
-  };
+  const go = (i: number) => setActive(Math.max(0, Math.min(total - 1, i)));
 
   useEffect(() => {
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
     setReducedMotion(media.matches);
-    setPlaying(!media.matches);
-    const onChange = () => {
-      setReducedMotion(media.matches);
-      if (media.matches) setPlaying(false);
-    };
+    const onChange = () => setReducedMotion(media.matches);
     media.addEventListener("change", onChange);
-    const section = sectionRef.current;
-    const observer = new IntersectionObserver(([entry]) => setVisible(entry?.isIntersecting ?? false));
-    if (section) observer.observe(section);
-    return () => {
-      media.removeEventListener("change", onChange);
-      observer.disconnect();
-    };
+    return () => media.removeEventListener("change", onChange);
   }, []);
 
   useEffect(() => {
-    if (!playing || hovered || !visible || total < 2) return;
-    const timer = window.setInterval(() => {
-      if (document.hidden) return;
-      fromHover.current = false;
-      setActive((previous) => (Math.min(previous, total - 1) + 1) % total);
-    }, 4000);
-    return () => window.clearInterval(timer);
-  }, [playing, hovered, visible, total]);
-
-  useEffect(() => {
-    // Hovering only swaps the content below; the rail itself stays put so the
-    // pointer never drifts off the year it is on.
-    if (fromHover.current) return;
+    // Only the static (reduced-motion) rail scrolls to the active year; the
+    // marquee glides on its own.
+    if (marquee) return;
     const rail = railRef.current;
     const btn = rail?.querySelector<HTMLElement>(`[data-index="${active}"]`);
-    if (rail && btn) {
-      rail.scrollTo({ left: btn.offsetLeft - rail.clientWidth / 2 + btn.clientWidth / 2, behavior: reducedMotion ? "auto" : "smooth" });
-    }
-  }, [active, reducedMotion]);
+    if (rail && btn) rail.scrollTo({ left: btn.offsetLeft - rail.clientWidth / 2 + btn.clientWidth / 2, behavior: "auto" });
+  }, [active, marquee]);
 
   const onKey = (e: React.KeyboardEvent) => {
     if (e.key === "ArrowRight") { e.preventDefault(); go(active + 1); }
@@ -96,7 +65,7 @@ export function HistoryMilestones({ items }: { items?: { year: string; text: str
 
   return (
     <main className="overflow-hidden bg-surface pb-20 pt-32 lg:pb-24 lg:pt-40">
-      <section ref={sectionRef} onPointerEnter={(event) => { if (event.pointerType === "mouse") setHovered(true); }} onPointerLeave={() => setHovered(false)} onFocusCapture={(event) => { if (!(event.target instanceof Element) || !event.target.closest("[data-playback]")) setPlaying(false); }} className="mx-auto max-w-[1400px] px-5 lg:px-10" aria-roledescription="carousel" aria-label="Ramky history and milestones">
+      <section className="mx-auto max-w-[1400px] px-5 lg:px-10" aria-roledescription="carousel" aria-label="Ramky history and milestones">
         <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <div className="max-w-3xl">
             <p className="eyebrow">About Ramky</p>
@@ -106,9 +75,6 @@ export function HistoryMilestones({ items }: { items?: { year: string; text: str
             </p>
           </div>
           <div className="flex items-center gap-3">
-            <Button data-playback variant="outline" size="icon" className="size-11 shrink-0 rounded-sm" aria-label={playing ? "Pause auto-scroll" : "Start auto-scroll"} title={playing ? "Pause auto-scroll" : "Start auto-scroll"} onClick={() => { fromHover.current = false; setPlaying((value) => !value); }} disabled={total < 2}>
-              {playing ? <Pause aria-hidden="true" /> : <Play aria-hidden="true" />}
-            </Button>
             <div className="hidden items-center gap-3 md:flex">
               <NavButton dir="prev" disabled={active === 0} onClick={() => go(active - 1)} />
               <NavButton dir="next" disabled={active === total - 1} onClick={() => go(active + 1)} />
@@ -120,43 +86,46 @@ export function HistoryMilestones({ items }: { items?: { year: string; text: str
         <div className="relative mt-10">
           <div
             ref={railRef}
-            role="tablist"
-            aria-label="Milestone years"
-            onKeyDown={onKey}
-            className="flex snap-x snap-mandatory gap-2 overflow-x-auto pb-3 [scrollbar-width:thin]"
+            data-testid="milestone-rail"
+            className={marquee ? "ms-marquee overflow-hidden pb-3" : "overflow-x-auto pb-3 [scrollbar-width:thin]"}
           >
-            {MILESTONES.map((m, i) => {
-              const isActive = i === active;
-              return (
-                <Button
-                  variant="ghost"
-                  key={`${m.year}-${i}`}
-                  data-index={i}
-                  role="tab"
-                  id={`ms-tab-${i}`}
-                  aria-selected={isActive}
-                  aria-controls="ms-panel"
-                  tabIndex={isActive ? 0 : -1}
-                  onPointerEnter={() => i !== active && go(i, true)}
-                  onMouseOver={() => i !== active && go(i, true)}
-                  onFocus={() => i !== active && go(i, true)}
-                  onClick={() => go(i)}
-                  className={`group relative block h-auto min-w-[5.5rem] shrink-0 snap-center rounded-sm border px-4 py-3 text-left transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-surface ${
-                    isActive
-                      ? "border-transparent bg-ink text-ink-foreground shadow-[var(--shadow-card)]"
-                      : i < active
-                        ? "border-border bg-card text-foreground/70 hover:border-primary/40 hover:text-foreground"
-                        : "border-border bg-card/60 text-muted-foreground hover:border-primary/40 hover:text-foreground"
-                  }`}
-                >
-                  <span className="pointer-events-none block font-display text-[0.6rem] font-bold uppercase tracking-[0.16em] opacity-70">
-                    {String(i + 1).padStart(2, "0")}
-                  </span>
-                  <span className="pointer-events-none mt-0.5 block font-display text-lg font-bold">{m.year}</span>
-                  <span className={`absolute inset-x-0 bottom-0 h-[3px] rounded-b-sm transition-all ${isActive ? "bg-brand-orange" : "bg-transparent"}`} />
-                </Button>
-              );
-            })}
+            <div
+              role="tablist"
+              aria-label="Milestone years"
+              onKeyDown={onKey}
+              className={marquee ? "ms-marquee-track flex w-max" : "flex w-max"}
+              style={marquee ? { animationDuration: `${total * 3}s` } : undefined}
+            >
+              {(marquee ? [0, 1] : [0]).flatMap((copy) =>
+                MILESTONES.map((m, i) => {
+                  const isActive = i === active;
+                  const clone = copy === 1;
+                  return (
+                    <Button
+                      variant="ghost"
+                      key={`${copy}-${m.year}-${i}`}
+                      {...(clone ? { "aria-hidden": true, tabIndex: -1 } : { "data-index": i, role: "tab", id: `ms-tab-${i}`, "aria-selected": isActive, "aria-controls": "ms-panel", tabIndex: isActive ? 0 : -1 })}
+                      onPointerEnter={(e) => { if (e.pointerType === "mouse" && i !== active) go(i); }}
+                      onFocus={() => i !== active && go(i)}
+                      onClick={() => go(i)}
+                      className={`group relative mr-2 block h-auto min-w-[5.5rem] shrink-0 rounded-sm border px-4 py-3 text-left transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-surface ${
+                        isActive
+                          ? "border-transparent bg-ink text-ink-foreground shadow-[var(--shadow-card)]"
+                          : i < active
+                            ? "border-border bg-card text-foreground/70 hover:border-primary/40 hover:text-foreground"
+                            : "border-border bg-card/60 text-muted-foreground hover:border-primary/40 hover:text-foreground"
+                      }`}
+                    >
+                      <span className="pointer-events-none block font-display text-[0.6rem] font-bold uppercase tracking-[0.16em] opacity-70">
+                        {String(i + 1).padStart(2, "0")}
+                      </span>
+                      <span className="pointer-events-none mt-0.5 block font-display text-lg font-bold">{m.year}</span>
+                      <span className={`absolute inset-x-0 bottom-0 h-[3px] rounded-b-sm transition-all ${isActive ? "bg-brand-orange" : "bg-transparent"}`} />
+                    </Button>
+                  );
+                }),
+              )}
+            </div>
           </div>
           <div className="mt-2 h-[3px] w-full overflow-hidden rounded-full bg-border" aria-hidden="true">
             <div
@@ -171,8 +140,8 @@ export function HistoryMilestones({ items }: { items?: { year: string; text: str
           id="ms-panel"
           role="tabpanel"
           aria-labelledby={`ms-tab-${active}`}
-          aria-live={playing ? "off" : "polite"}
-          onTouchStart={(e) => { setPlaying(false); touchX.current = e.touches[0]?.clientX ?? null; }}
+          aria-live="polite"
+          onTouchStart={(e) => { touchX.current = e.touches[0]?.clientX ?? null; }}
           onTouchEnd={(e) => {
             const touch = e.changedTouches[0];
             if (touchX.current === null || !touch) return;

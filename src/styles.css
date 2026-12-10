@@ -386,3 +386,20 @@
 @media (prefers-reduced-motion: reduce) {
   .governance-board, .governance-detail-grid, .governance-expand { transition: none; }
 }
+
+/* History & Milestones year rail marquee: two copies of the years glide left
+   and loop seamlessly; hovering or focusing the rail pauses it. */
+@keyframes ms-marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.ms-marquee-track {
+  animation: ms-marquee 48s linear infinite;
+}
+.ms-marquee:hover .ms-marquee-track,
+.ms-marquee:focus-within .ms-marquee-track {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ms-marquee-track { animation: none; }
+}
