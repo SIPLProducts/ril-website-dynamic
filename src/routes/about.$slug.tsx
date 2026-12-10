@@ -121,8 +121,9 @@ function AboutSectionPage() {
               {ABOUT_SECTIONS.map((item, index) => (
                 <Link
                   key={item.slug}
-                  to="/about/$slug"
-                  params={{ slug: item.slug }}
+                  {...(item.slug === "partners"
+                    ? { to: "/about/partners/subsidiaries" as const }
+                    : { to: "/about/$slug" as const, params: { slug: item.slug } })}
                   className="group flex items-center justify-between gap-5 border-b border-border py-5"
                   activeProps={{ className: "text-brand-blue" }}
                 >
