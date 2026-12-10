@@ -157,11 +157,19 @@ function ClientGrid({ items }: { items: ClientItem[] }) {
   const imageDisplays = useSiteSettings().imageDisplays;
   if (!items.length) return <p className="text-muted-foreground">Client list coming soon.</p>;
   return (
-    <ul className="grid grid-cols-1 border-t border-border sm:grid-cols-2 sm:gap-x-10 lg:grid-cols-3">
+    <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {items.map((o) => (
-        <li key={o.id} className="flex items-center gap-4 break-words border-b border-border py-4 font-display text-[0.95rem] font-medium leading-snug text-foreground">
-          {o.image ? <span style={imageFrameStyle(o.image, imageDisplays)} className="flex h-20 w-36 shrink-0 items-center justify-center p-2"><AdjustableImage src={o.image} alt={o.description || "Client logo"} loading="lazy" className="max-h-full max-w-full object-contain" /></span> : <span className="mt-0.5 size-1.5 shrink-0 self-start translate-y-2 bg-brand-orange" aria-hidden="true" />}
-          {o.description && <span className="min-w-0"><Formatted text={o.description} /></span>}
+        <li key={o.id} className="flex flex-col overflow-hidden rounded-lg border border-border bg-card">
+          <span style={o.image ? imageFrameStyle(o.image, imageDisplays) : undefined} className="flex h-32 items-center justify-center p-4">
+            {o.image ? (
+              <AdjustableImage src={o.image} alt={o.description || "Client logo"} loading="lazy" className="max-h-full max-w-full object-contain" />
+            ) : (
+              <Building2 className="size-10 text-muted-foreground/40" aria-hidden="true" />
+            )}
+          </span>
+          <span className="min-h-[3.5rem] border-t border-border px-4 py-3 text-center font-display text-[0.95rem] font-medium leading-snug text-foreground">
+            {o.description ? <Formatted text={o.description} /> : <span className="text-muted-foreground">Client</span>}
+          </span>
         </li>
       ))}
     </ul>
