@@ -40,8 +40,12 @@ import { orderSustainability, parseSettings } from "@/lib/site-settings";
 describe("admin website settings", () => {
   it("menu order from admin is applied and missing items are appended", () => {
     const s = parseSettings([{ key: "main_menu", value: ["accolades", "about"] }]);
-    expect(s.mainMenu.slice(0, 3)).toEqual(["accolades", "about", "management"]);
-    expect(s.mainMenu).toHaveLength(7);
+    expect(s.mainMenu.slice(0, 4)).toEqual(["accolades", "careers", "about", "management"]);
+    expect(s.mainMenu).toHaveLength(8);
+  });
+  it("places Careers immediately after Accolades in existing menu settings", () => {
+    const old = ["about", "management", "capabilities", "sustainability", "investors", "accolades", "contact"];
+    expect(parseSettings([{ key: "main_menu", value: old }]).mainMenu).toEqual([...old.slice(0, 6), "careers", "contact"]);
   });
   it("sustainability tabs follow admin order and renamed labels", () => {
     const out = orderSustainability([{ slug: "policies", title: "Policies" }, { slug: "social", title: "Social" }], [{ slug: "social", label: "People" }]);

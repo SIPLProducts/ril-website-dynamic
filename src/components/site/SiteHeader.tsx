@@ -55,7 +55,7 @@ export function SiteHeader() {
           />
         </a>
 
-        <nav className="ml-auto hidden items-center gap-7 lg:flex">
+        <nav className="ml-auto hidden items-center gap-3 lg:flex xl:gap-7">
           <div style={o("about")} className="group relative " inert={sustainabilityOnly} aria-disabled={sustainabilityOnly || undefined}>
             <a
               href="/#about"
@@ -184,6 +184,16 @@ export function SiteHeader() {
           >
             Accolades
           </a>
+          <div style={o("careers")} className="group relative">
+            <Link to="/careers" className="inline-flex items-center gap-1 font-display text-[0.82rem] font-semibold uppercase tracking-[0.09em] text-foreground/75 transition-colors hover:text-brand-blue">
+              Careers <ChevronDown className="size-3.5 transition-transform group-hover:rotate-180" />
+            </Link>
+            <div className="pointer-events-none absolute right-0 top-full pt-5 opacity-0 transition-opacity group-hover:pointer-events-auto group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:opacity-100">
+              <div className="w-56 rounded-sm border border-border bg-background p-4 shadow-xl">
+                <Link to="/current-positions" className="block py-2 text-sm text-muted-foreground transition-colors hover:text-brand-orange">Current Positions</Link>
+              </div>
+            </div>
+          </div>
           <a
             href="/#contact"
             style={o("contact")}
@@ -208,7 +218,7 @@ export function SiteHeader() {
       </div>
 
       {open && (
-        <nav className="flex flex-col border-t border-border bg-background px-5 pb-5 lg:hidden">
+        <nav className="flex max-h-[calc(100dvh-83px)] flex-col overflow-y-auto border-t border-border bg-background px-5 pb-5 lg:hidden">
           {!sustainabilityOnly && <div style={o("about")} className="border-b border-border bg-surface px-4 py-2">
             <p className="block py-2 font-display text-sm font-semibold uppercase tracking-[0.08em] text-foreground/80">
               About Ramky
@@ -318,6 +328,10 @@ export function SiteHeader() {
           >
             Accolades
           </a>
+          <div style={o("careers")} className="border-b border-border bg-surface px-4 py-2">
+            <Link to="/careers" onClick={() => setOpen(false)} className="block py-2 font-display text-sm font-semibold uppercase tracking-[0.08em] text-foreground/80">Careers</Link>
+            <Link to="/current-positions" onClick={() => setOpen(false)} className="block py-2 text-sm text-muted-foreground">Current Positions</Link>
+          </div>
           <a
             href="/#contact"
             style={o("contact")}

@@ -10,6 +10,7 @@ export const MAIN_MENU = [
   { key: "sustainability", label: "Sustainability" },
   { key: "investors", label: "Investors" },
   { key: "accolades", label: "Accolades" },
+  { key: "careers", label: "Careers" },
   { key: "contact", label: "Contact" },
 ] as const;
 export type MainMenuKey = (typeof MAIN_MENU)[number]["key"];
@@ -122,6 +123,9 @@ export function parseSettings(rows: Row[]): SiteSettings {
   if (Array.isArray(imgs)) for (const i of imgs as { slot?: string; url?: string }[]) if (i?.slot && i.url) images[i.slot] = i.url;
   const keys = MAIN_MENU.map((m) => m.key) as string[];
   const menuOrder = Array.isArray(menu) ? (menu as string[]).filter((k) => keys.includes(k)) : [];
+  if (!menuOrder.includes("careers") && menuOrder.includes("accolades")) {
+    menuOrder.splice(menuOrder.indexOf("accolades") + 1, 0, "careers");
+  }
   const lab = get("esg_labels");
   return {
     theme: cleanTheme(get("theme")),
