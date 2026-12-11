@@ -49,3 +49,5 @@
 - [x] Keep the 2026 reporting metric icon without a supporting label
 - [x] Add Policies to Sustainability with public and admin screens
 - [x] Highlight the current Sustainability tab and replace the Social photo with an Indian community image
+
+- [x] Fix touch-enabled tablet header dropdowns and viewport positioning; mobile menu to Quarterly Results, Investor category/subtabs, ESG tabs, all five tablet dropdowns and desktop hover verified at 375/390/430/768/820/1024/1366px, with no page errors or overflow; 12 regression tests pass. Production requires rebuilding/redeploying the frontend.

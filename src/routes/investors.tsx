@@ -94,12 +94,12 @@ function InvestorsPage() {
 
           {/* Tablet/desktop: main tabs + contextual sub-tabs */}
           <div className="mt-8 hidden sm:block">
-            <div role="tablist" className="flex flex-wrap gap-1 border-b border-border">
+            <div role="tablist" className="grid grid-cols-2 gap-1 border-b border-border lg:flex lg:flex-wrap">
               {IR_CATEGORIES.map((c) => {
                 const active = c.slug === category.slug;
                 return (
                   <button key={c.slug} role="tab" aria-selected={active} onClick={() => go(c.slug)}
-                    className={`-mb-px border-b-2 px-4 py-3 font-display text-sm font-semibold transition-colors ${active ? "border-brand-orange text-brand-blue" : "border-transparent text-muted-foreground hover:text-foreground"}`}>
+                    className={`min-w-0 border-b-2 px-4 py-3 font-display text-sm font-semibold transition-colors ${active ? "border-brand-orange text-brand-blue" : "border-transparent text-muted-foreground hover:text-foreground"}`}>
                     {c.label}
                   </button>
                 );

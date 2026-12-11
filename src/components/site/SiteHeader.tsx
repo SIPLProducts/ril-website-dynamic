@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { Link } from "@tanstack/react-router";
+import { Link, useLocation } from "@tanstack/react-router";
+import { HeaderDropdown } from "./HeaderDropdown";
 import { Button } from "@/components/ui/button";
 import { ChevronDown, Menu, X } from "lucide-react";
 import logoAsset from "@/assets/ramky-logo-transparent.png.asset.json";
@@ -15,7 +16,10 @@ const NAV = [{ label: "Capabilities", href: "/#businesses" }];
 const INVESTOR_LINKS = IR_CATEGORIES.map((c) => ({
   label: c.label,
   slug: c.slug,
-  links: c.subTabs.length > 1 ? c.subTabs.map((s) => ({ label: s.label, slug: s.slug })) : [{ label: `View ${c.label}`, slug: c.subTabs[0]!.slug }],
+  links:
+    c.subTabs.length > 1
+      ? c.subTabs.map((s) => ({ label: s.label, slug: s.slug }))
+      : [{ label: `View ${c.label}`, slug: c.subTabs[0]?.slug ?? "" }],
 }));
 
 const investorHref = (cat: string, sub: string) => `/investors?cat=${cat}&sub=${sub}`;
@@ -27,6 +31,12 @@ export function SiteHeader() {
   const esgSections = orderSustainability(ESG_SECTIONS, settings.sustainabilityNav);
   const [open, setOpen] = useState(false);
   const [investorsOpen, setInvestorsOpen] = useState(false);
+  const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
+  const location = useLocation();
+  useEffect(() => {
+    setOpen(false);
+    setActiveDropdown(null);
+  }, [location.href]);
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
@@ -42,8 +52,14 @@ export function SiteHeader() {
         scrolled ? "bg-background shadow-md" : "bg-background/90 backdrop-blur-sm"
       }`}
     >
-      <div className="mx-auto flex max-w-[1400px] items-center gap-6 px-5 py-2 lg:px-10">
-        <a href="/#top" inert={sustainabilityOnly} aria-disabled={sustainabilityOnly || undefined} className="flex shrink-0 items-center" aria-label="Ramky Infrastructure home">
+      <div className="relative mx-auto flex max-w-[1400px] items-center gap-4 px-5 py-2 xl:px-10">
+        <a
+          href="/#top"
+          inert={sustainabilityOnly}
+          aria-disabled={sustainabilityOnly || undefined}
+          className="flex shrink-0 items-center"
+          aria-label="Ramky Infrastructure home"
+        >
           <img
             src={logo}
             alt="Ramky Infrastructure — Towards sustainable growth"
@@ -55,62 +71,79 @@ export function SiteHeader() {
           />
         </a>
 
-        <nav className="ml-auto hidden items-center gap-3 lg:flex xl:gap-7">
-          <div style={o("about")} className="group relative " inert={sustainabilityOnly} aria-disabled={sustainabilityOnly || undefined}>
+        <nav className="ml-auto hidden items-center gap-1 lg:flex xl:gap-4">
+          <HeaderDropdown
+            id="about"
+            label="About Ramky"
+            active={activeDropdown}
+            onChange={setActiveDropdown}
+            style={o("about")}
+            link={
+              <a
+                href="/#about"
+                className="inline-flex items-center gap-1 font-display text-[0.82rem] font-semibold uppercase tracking-[0.09em] text-foreground/75 transition-colors hover:text-brand-blue"
+              >
+                About Ramky
+              </a>
+            }
+          >
             <a
-              href="/#about"
-              className="inline-flex items-center gap-1 font-display text-[0.82rem] font-semibold uppercase tracking-[0.09em] text-foreground/75 transition-colors hover:text-brand-blue"
+              href="/history-milestones"
+              className="block py-2 text-sm text-muted-foreground transition-colors hover:text-brand-orange"
             >
-              About Ramky <ChevronDown className="size-3.5 transition-transform group-hover:rotate-180" />
+              History &amp; Milestones
             </a>
-            <div className="pointer-events-none absolute left-0 top-full pt-5 opacity-0 transition-opacity group-hover:pointer-events-auto group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:opacity-100">
-              <div className="w-60 rounded-sm border border-border bg-background p-4 shadow-xl">
-                <a href="/history-milestones" className="block py-2 text-sm text-muted-foreground transition-colors hover:text-brand-orange">
-                  History &amp; Milestones
+            {ABOUT_SECTIONS.map((section) => (
+              <div key={section.slug}>
+                <a
+                  href={
+                    section.slug === "partners"
+                      ? "/about/partners/subsidiaries"
+                      : `/about/${section.slug}`
+                  }
+                  className="block py-2 text-sm text-muted-foreground transition-colors hover:text-brand-orange"
+                >
+                  {section.title}
                 </a>
-                {ABOUT_SECTIONS.map((section) => (
-                  <div key={section.slug}>
-                    <a
-                      href={
-                        section.slug === "partners"
-                          ? "/about/partners/subsidiaries"
-                          : `/about/${section.slug}`
-                      }
-                      className="block py-2 text-sm text-muted-foreground transition-colors hover:text-brand-orange"
-                    >
-                      {section.title}
-                    </a>
-                    {section.slug === "partners" && (
-                      <a
-                        href="/about/partners/subsidiaries"
-                        className="block py-1.5 pl-4 text-sm text-muted-foreground transition-colors hover:text-brand-orange"
-                      >
-                        └ Subsidiaries
-                      </a>
-                    )}
-                  </div>
-                ))}
+                {section.slug === "partners" && (
+                  <a
+                    href="/about/partners/subsidiaries"
+                    className="block py-1.5 pl-4 text-sm text-muted-foreground transition-colors hover:text-brand-orange"
+                  >
+                    └ Subsidiaries
+                  </a>
+                )}
               </div>
-            </div>
-          </div>
-          <div style={o("management")} className="group relative " inert={sustainabilityOnly} aria-disabled={sustainabilityOnly || undefined}>
+            ))}
+          </HeaderDropdown>
+          <HeaderDropdown
+            id="management"
+            label="Management"
+            active={activeDropdown}
+            onChange={setActiveDropdown}
+            style={o("management")}
+            link={
+              <a
+                href="/#management"
+                className="inline-flex items-center gap-1 font-display text-[0.82rem] font-semibold uppercase tracking-[0.09em] text-foreground/75 transition-colors hover:text-brand-blue"
+              >
+                Management
+              </a>
+            }
+          >
             <a
-              href="/#management"
-              className="inline-flex items-center gap-1 font-display text-[0.82rem] font-semibold uppercase tracking-[0.09em] text-foreground/75 transition-colors hover:text-brand-blue"
+              href="/#board-of-directors"
+              className="block py-2 text-sm text-muted-foreground transition-colors hover:text-brand-orange"
             >
-              Management <ChevronDown className="size-3.5 transition-transform group-hover:rotate-180" />
+              Board Of Directors
             </a>
-            <div className="pointer-events-none absolute left-0 top-full pt-5 opacity-0 transition-opacity group-hover:pointer-events-auto group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:opacity-100">
-              <div className="w-56 rounded-sm border border-border bg-background p-4 shadow-xl">
-                <a href="/#board-of-directors" className="block py-2 text-sm text-muted-foreground transition-colors hover:text-brand-orange">
-                  Board Of Directors
-                </a>
-                <a href="/senior-management" className="block py-2 text-sm text-muted-foreground transition-colors hover:text-brand-orange">
-                  Senior Management
-                </a>
-              </div>
-            </div>
-          </div>
+            <a
+              href="/senior-management"
+              className="block py-2 text-sm text-muted-foreground transition-colors hover:text-brand-orange"
+            >
+              Senior Management
+            </a>
+          </HeaderDropdown>
           {NAV.map((item) => (
             <a
               key={item.label}
@@ -123,58 +156,69 @@ export function SiteHeader() {
               {item.label}
             </a>
           ))}
-          <div className="group relative" style={o("sustainability")}>
-            <Link
-              to="/sustainability"
-              className="inline-flex items-center gap-1 font-display text-[0.82rem] font-semibold uppercase tracking-[0.09em] text-foreground/75 transition-colors hover:text-brand-blue"
-            >
-              Sustainability <ChevronDown className="size-3.5 transition-transform group-hover:rotate-180" />
-            </Link>
-            <div className="pointer-events-none absolute left-0 top-full pt-5 opacity-0 transition-opacity group-hover:pointer-events-auto group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:opacity-100">
-              <div className="w-60 rounded-sm border border-border bg-background p-4 shadow-xl">
-                {esgSections.map((section) => (
-                  <Link
-                    key={section.slug}
-                    to="/esg/$slug"
-                    params={{ slug: section.slug }}
-                    className="block py-2 text-sm text-muted-foreground transition-colors hover:text-brand-orange"
-                  >
-                    {section.title}
-                  </Link>
-                ))}
-              </div>
-            </div>
-          </div>
-          <div style={o("investors")} className="group relative " inert={sustainabilityOnly} aria-disabled={sustainabilityOnly || undefined}>
-            <a
-              href="/investors"
-              className="inline-flex items-center gap-1 font-display text-[0.82rem] font-semibold uppercase tracking-[0.09em] text-foreground/75 transition-colors hover:text-brand-blue"
-            >
-              Investors <ChevronDown className="size-3.5 transition-transform group-hover:rotate-180" />
-            </a>
-            <div className="pointer-events-none absolute right-0 top-full pt-5 opacity-0 transition-opacity group-hover:pointer-events-auto group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:opacity-100">
-              <div className="grid w-[880px] grid-cols-4 gap-7 rounded-sm border border-border bg-background p-7 shadow-xl">
-                {INVESTOR_LINKS.map((group) => (
-                  <div key={group.label}>
-                    <p className="border-b-2 border-brand-orange pb-2 font-display text-xs font-bold uppercase text-brand-blue">
-                      {group.label}
-                    </p>
-                    <div className="mt-3 space-y-2.5">
-                      {group.links.map((link) => (
-                        <a
-                          key={link.slug}
-                          href={investorHref(group.slug, link.slug)}
-                          className="block text-xs leading-snug text-muted-foreground transition-colors hover:text-brand-orange"
-                        >
-                          {link.label}
-                        </a>
-                      ))}
-                    </div>
+          <HeaderDropdown
+            id="sustainability"
+            label="Sustainability"
+            active={activeDropdown}
+            onChange={setActiveDropdown}
+            style={o("sustainability")}
+            link={
+              <Link
+                to="/sustainability"
+                className="inline-flex items-center gap-1 font-display text-[0.82rem] font-semibold uppercase tracking-[0.09em] text-foreground/75 transition-colors hover:text-brand-blue"
+              >
+                Sustainability
+              </Link>
+            }
+          >
+            {esgSections.map((section) => (
+              <Link
+                key={section.slug}
+                to="/esg/$slug"
+                params={{ slug: section.slug }}
+                className="block py-2 text-sm text-muted-foreground transition-colors hover:text-brand-orange"
+              >
+                {section.title}
+              </Link>
+            ))}
+          </HeaderDropdown>
+          <HeaderDropdown
+            id="investors"
+            label="Investors"
+            active={activeDropdown}
+            onChange={setActiveDropdown}
+            style={o("investors")}
+            mega
+            link={
+              <a
+                href="/investors"
+                className="inline-flex items-center gap-1 font-display text-[0.82rem] font-semibold uppercase tracking-[0.09em] text-foreground/75 transition-colors hover:text-brand-blue"
+              >
+                Investors
+              </a>
+            }
+          >
+            <div className="grid grid-cols-4 gap-6 p-2">
+              {INVESTOR_LINKS.map((group) => (
+                <div key={group.label}>
+                  <p className="border-b-2 border-brand-orange pb-2 font-display text-xs font-bold uppercase text-brand-blue">
+                    {group.label}
+                  </p>
+                  <div className="mt-3 space-y-2.5">
+                    {group.links.map((link) => (
+                      <a
+                        key={link.slug}
+                        href={investorHref(group.slug, link.slug)}
+                        className="block text-xs leading-snug text-muted-foreground transition-colors hover:text-brand-orange"
+                      >
+                        {link.label}
+                      </a>
+                    ))}
                   </div>
-                ))}
-              </div>
+                </div>
+              ))}
             </div>
-          </div>
+          </HeaderDropdown>
           <a
             href="/accolades"
             style={o("accolades")}
@@ -184,16 +228,28 @@ export function SiteHeader() {
           >
             Accolades
           </a>
-          <div style={o("careers")} className="group relative">
-            <Link to="/careers" className="inline-flex items-center gap-1 font-display text-[0.82rem] font-semibold uppercase tracking-[0.09em] text-foreground/75 transition-colors hover:text-brand-blue">
-              Careers <ChevronDown className="size-3.5 transition-transform group-hover:rotate-180" />
+          <HeaderDropdown
+            id="careers"
+            label="Careers"
+            active={activeDropdown}
+            onChange={setActiveDropdown}
+            style={o("careers")}
+            link={
+              <Link
+                to="/careers"
+                className="inline-flex items-center gap-1 font-display text-[0.82rem] font-semibold uppercase tracking-[0.09em] text-foreground/75 transition-colors hover:text-brand-blue"
+              >
+                Careers
+              </Link>
+            }
+          >
+            <Link
+              to="/current-positions"
+              className="block py-2 text-sm text-muted-foreground transition-colors hover:text-brand-orange"
+            >
+              Current Positions
             </Link>
-            <div className="pointer-events-none absolute right-0 top-full pt-5 opacity-0 transition-opacity group-hover:pointer-events-auto group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:opacity-100">
-              <div className="w-56 rounded-sm border border-border bg-background p-4 shadow-xl">
-                <Link to="/current-positions" className="block py-2 text-sm text-muted-foreground transition-colors hover:text-brand-orange">Current Positions</Link>
-              </div>
-            </div>
-          </div>
+          </HeaderDropdown>
           <a
             href="/#contact"
             style={o("contact")}
@@ -209,7 +265,12 @@ export function SiteHeader() {
           variant="outline"
           size="icon"
           type="button"
-          onClick={() => setOpen((v) => !v)}
+          onClick={() => {
+            setOpen((v) => !v);
+            setActiveDropdown(null);
+          }}
+          aria-expanded={open}
+          aria-controls="mobile-navigation"
           aria-label={open ? "Close menu" : "Open menu"}
           className="ml-auto inline-flex size-10 items-center justify-center rounded-sm border border-border text-foreground lg:hidden"
         >
@@ -218,52 +279,66 @@ export function SiteHeader() {
       </div>
 
       {open && (
-        <nav className="flex max-h-[calc(100dvh-83px)] flex-col overflow-y-auto border-t border-border bg-background px-5 pb-5 lg:hidden">
-          {!sustainabilityOnly && <div style={o("about")} className="border-b border-border bg-surface px-4 py-2">
-            <p className="block py-2 font-display text-sm font-semibold uppercase tracking-[0.08em] text-foreground/80">
-              About Ramky
-            </p>
-            <a href="/history-milestones" onClick={() => setOpen(false)} className="block py-2 text-sm text-muted-foreground">
-              History &amp; Milestones
-            </a>
-            {ABOUT_SECTIONS.map((section) => (
-              <div key={section.slug}>
-                <a
-                  href={
-                    section.slug === "partners"
-                      ? "/about/partners/subsidiaries"
-                      : `/about/${section.slug}`
-                  }
-                  onClick={() => setOpen(false)}
-                  className="block py-2 text-sm text-muted-foreground"
-                >
-                  {section.title}
-                </a>
-                {section.slug === "partners" && (
+        <nav
+          id="mobile-navigation"
+          className="flex [&>*]:shrink-0 [&_a]:min-h-11 [&_a]:flex [&_a]:items-center max-h-[calc(100dvh-83px)] flex-col overflow-y-auto border-t border-border bg-background px-5 pb-5 lg:hidden"
+        >
+          {!sustainabilityOnly && (
+            <div style={o("about")} className="border-b border-border bg-surface px-4 py-2">
+              <p className="block py-2 font-display text-sm font-semibold uppercase tracking-[0.08em] text-foreground/80">
+                About Ramky
+              </p>
+              <a
+                href="/history-milestones"
+                onClick={() => setOpen(false)}
+                className="block py-2 text-sm text-muted-foreground"
+              >
+                History &amp; Milestones
+              </a>
+              {ABOUT_SECTIONS.map((section) => (
+                <div key={section.slug}>
                   <a
-                    href="/about/partners/subsidiaries"
+                    href={
+                      section.slug === "partners"
+                        ? "/about/partners/subsidiaries"
+                        : `/about/${section.slug}`
+                    }
                     onClick={() => setOpen(false)}
-                    className="block py-2 pl-4 text-sm text-muted-foreground"
+                    className="block py-2 text-sm text-muted-foreground"
                   >
-                    Subsidiaries
+                    {section.title}
                   </a>
-                )}
-              </div>
+                  {section.slug === "partners" && (
+                    <a
+                      href="/about/partners/subsidiaries"
+                      onClick={() => setOpen(false)}
+                      className="block py-2 pl-4 text-sm text-muted-foreground"
+                    >
+                      Subsidiaries
+                    </a>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+          {!sustainabilityOnly &&
+            NAV.map((item) => (
+              <a
+                key={item.label}
+                style={o("capabilities")}
+                href={item.href}
+                onClick={() => setOpen(false)}
+                className="block border-b border-border py-3 font-display text-sm font-semibold uppercase tracking-[0.08em] text-foreground/80"
+              >
+                {item.label}
+              </a>
             ))}
-          </div>}
-          {!sustainabilityOnly && NAV.map((item) => (
-            <a
-              key={item.label}
-              style={o("capabilities")}
-              href={item.href}
-              onClick={() => setOpen(false)}
-              className="block border-b border-border py-3 font-display text-sm font-semibold uppercase tracking-[0.08em] text-foreground/80"
-            >
-              {item.label}
-            </a>
-          ))}
           <div style={o("sustainability")} className="border-b border-border bg-surface px-4 py-2">
-            <Link to="/sustainability" onClick={() => setOpen(false)} className="block py-2 font-display text-sm font-semibold uppercase tracking-[0.08em] text-foreground/80">
+            <Link
+              to="/sustainability"
+              onClick={() => setOpen(false)}
+              className="block py-2 font-display text-sm font-semibold uppercase tracking-[0.08em] text-foreground/80"
+            >
               Sustainability
             </Link>
             {esgSections.map((section) => (
@@ -278,69 +353,101 @@ export function SiteHeader() {
               </Link>
             ))}
           </div>
-          {!sustainabilityOnly && <><div style={o("management")} className="border-b border-border bg-surface px-4 py-2">
-            <a href="/#management" onClick={() => setOpen(false)} className="block py-2 font-display text-sm font-semibold uppercase tracking-[0.08em] text-foreground/80">
-              Management
-            </a>
-            <a href="/#board-of-directors" onClick={() => setOpen(false)} className="block py-2 text-sm text-muted-foreground">
-              Board Of Directors
-            </a>
-            <a href="/senior-management" onClick={() => setOpen(false)} className="block py-2 text-sm text-muted-foreground">
-              Senior Management
-            </a>
-          </div>
-          <button
-            type="button"
-            style={o("investors")}
-            onClick={() => setInvestorsOpen((value) => !value)}
-            aria-expanded={investorsOpen}
-            className="flex w-full items-center justify-between border-b border-border py-3 font-display text-sm font-semibold uppercase tracking-[0.08em] text-foreground/80"
-          >
-            Investors
-            <ChevronDown className={`size-4 transition-transform ${investorsOpen ? "rotate-180" : ""}`} />
-          </button>
-          {investorsOpen && (
-            <div style={o("investors")} className="max-h-[55vh] overflow-y-auto border-b border-border bg-surface px-4 py-4">
-              {INVESTOR_LINKS.map((group) => (
-                <div key={group.label} className="mb-5 last:mb-0">
-                  <p className="font-display text-xs font-bold uppercase text-brand-blue">{group.label}</p>
-                  <div className="mt-2 grid gap-2">
-                    {group.links.map((link) => (
-                      <a
-                        key={link.slug}
-                        href={investorHref(group.slug, link.slug)}
-                        onClick={() => setOpen(false)}
-                        className="text-sm text-muted-foreground"
-                      >
-                        {link.label}
-                      </a>
-                    ))}
-                  </div>
+          {!sustainabilityOnly && (
+            <>
+              <div style={o("management")} className="border-b border-border bg-surface px-4 py-2">
+                <a
+                  href="/#management"
+                  onClick={() => setOpen(false)}
+                  className="block py-2 font-display text-sm font-semibold uppercase tracking-[0.08em] text-foreground/80"
+                >
+                  Management
+                </a>
+                <a
+                  href="/#board-of-directors"
+                  onClick={() => setOpen(false)}
+                  className="block py-2 text-sm text-muted-foreground"
+                >
+                  Board Of Directors
+                </a>
+                <a
+                  href="/senior-management"
+                  onClick={() => setOpen(false)}
+                  className="block py-2 text-sm text-muted-foreground"
+                >
+                  Senior Management
+                </a>
+              </div>
+              <Button
+                variant="ghost"
+                type="button"
+                style={o("investors")}
+                onClick={() => setInvestorsOpen((value) => !value)}
+                aria-expanded={investorsOpen}
+                className="flex w-full items-center justify-between border-b border-border py-3 font-display text-sm font-semibold uppercase tracking-[0.08em] text-foreground/80"
+              >
+                Investors
+                <ChevronDown
+                  className={`size-4 transition-transform ${investorsOpen ? "rotate-180" : ""}`}
+                />
+              </Button>
+              {investorsOpen && (
+                <div style={o("investors")} className="border-b border-border bg-surface px-4 py-4">
+                  {INVESTOR_LINKS.map((group) => (
+                    <div key={group.label} className="mb-5 last:mb-0">
+                      <p className="font-display text-xs font-bold uppercase text-brand-blue">
+                        {group.label}
+                      </p>
+                      <div className="mt-2 grid gap-2">
+                        {group.links.map((link) => (
+                          <a
+                            key={link.slug}
+                            href={investorHref(group.slug, link.slug)}
+                            onClick={() => setOpen(false)}
+                            className="text-sm text-muted-foreground"
+                          >
+                            {link.label}
+                          </a>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
                 </div>
-              ))}
-            </div>
+              )}
+              <a
+                href="/accolades"
+                style={o("accolades")}
+                onClick={() => setOpen(false)}
+                className="block border-b border-border py-3 font-display text-sm font-semibold uppercase tracking-[0.08em] text-foreground/80"
+              >
+                Accolades
+              </a>
+              <div style={o("careers")} className="border-b border-border bg-surface px-4 py-2">
+                <Link
+                  to="/careers"
+                  onClick={() => setOpen(false)}
+                  className="block py-2 font-display text-sm font-semibold uppercase tracking-[0.08em] text-foreground/80"
+                >
+                  Careers
+                </Link>
+                <Link
+                  to="/current-positions"
+                  onClick={() => setOpen(false)}
+                  className="block py-2 text-sm text-muted-foreground"
+                >
+                  Current Positions
+                </Link>
+              </div>
+              <a
+                href="/#contact"
+                style={o("contact")}
+                onClick={() => setOpen(false)}
+                className="block border-b border-border py-3 font-display text-sm font-semibold uppercase tracking-[0.08em] text-foreground/80"
+              >
+                Contact
+              </a>
+            </>
           )}
-          <a
-            href="/accolades"
-            style={o("accolades")}
-            onClick={() => setOpen(false)}
-            className="block border-b border-border py-3 font-display text-sm font-semibold uppercase tracking-[0.08em] text-foreground/80"
-          >
-            Accolades
-          </a>
-          <div style={o("careers")} className="border-b border-border bg-surface px-4 py-2">
-            <Link to="/careers" onClick={() => setOpen(false)} className="block py-2 font-display text-sm font-semibold uppercase tracking-[0.08em] text-foreground/80">Careers</Link>
-            <Link to="/current-positions" onClick={() => setOpen(false)} className="block py-2 text-sm text-muted-foreground">Current Positions</Link>
-          </div>
-          <a
-            href="/#contact"
-            style={o("contact")}
-            onClick={() => setOpen(false)}
-            className="block border-b border-border py-3 font-display text-sm font-semibold uppercase tracking-[0.08em] text-foreground/80"
-          >
-            Contact
-          </a>
-          </>}
         </nav>
       )}
       <div className="h-[3px] w-full bg-gradient-to-r from-brand-orange via-brand-green to-brand-blue" />
