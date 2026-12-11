@@ -1,3 +1,4 @@
+- [ ] Move Sustainability to the existing Footer editor, seed Cloud data, ship a one-time self-hosted upgrade, and verify editing/public display.
 # Roadmap
 - [x] Add History & Milestones automatic scrolling with playback controls; four regression tests pass, playback/pause/manual selection/resume verified at 1440px and 360px with no runtime errors or horizontal overflow; preview build OK. Production requires rebuild/redeploy.
 - [x] Add Careers beside Accolades with Current Positions navigation; verified at 1440px, 1024px and 360px, with the mobile menu scrollable, 16 regression tests passing and preview build OK. Production requires rebuild/redeploy.

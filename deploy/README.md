@@ -121,3 +121,6 @@ sudo nginx -t && sudo systemctl reload nginx
 - Frontend .env: VITE_SUPABASE_URL=https://38.31.132.10 (rebuild dist after changing).
 - Self-signed certificate: browsers show a one-time "Not secure" warning; click Advanced → Proceed.
 - IT: open only inbound 443 → 38.31.132.10 → 10.200.1.8. Ports 80, 3000, 8000 stay closed.
+
+### Sustainability footer upgrade
+Before deploying this frontend, run `deploy/backend/supabase/sql/41_footer_sustainability.sql` once against the self-hosted database. It creates the editable Sustainability column and six links only if that column is absent, preserving saved Website navigation names/order. Existing columns and publication choices are untouched; re-running cannot restore deleted links. This SQL is not automatically applied by `deploy.sh` or `run-migrations.sh`. Then rebuild and deploy as usual. Manage all footer columns in Admin → Footer → Link Columns; Website settings → Sustainability nav still controls the header and page tabs independently. No storage transfer or permission change is involved.

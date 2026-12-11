@@ -1,11 +1,10 @@
 import { imageFrameStyle } from "@/lib/image-display";
 import { useSiteSettings } from "@/lib/site-settings.functions";
-import { orderSustainability } from "@/lib/site-settings";
+import { SUSTAINABILITY_FOOTER_LINKS } from "@/lib/footer-sustainability";
 import { AdjustableImage } from "@/components/site/AdjustableImage";
 import { Formatted } from "@/components/site/Formatted";
 import { ExternalLink, Mail, MapPin, Phone } from "lucide-react";
 import { Link } from "@tanstack/react-router";
-import { ESG_SECTIONS } from "@/lib/esg-sections";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useRef } from "react";
 import { footerQuery } from "@/lib/footer.functions";
@@ -53,6 +52,7 @@ const FALLBACK_COLUMNS: { title: string; links: { label: string; href: string }[
       { label: "Stock Exchange Filings", href: "/investors?cat=stock-exchange-filings" },
     ],
   },
+  { title: "Sustainability", links: SUSTAINABILITY_FOOTER_LINKS },
 ];
 
 const FALLBACK_COMPANIES = [
@@ -81,7 +81,6 @@ const FALLBACK_COMPANIES = [
 export function SiteFooter({ sustainabilityOnly = false }: { sustainabilityOnly?: boolean }) {
   const siteSettings = useSiteSettings();
   const imageDisplays = siteSettings.imageDisplays;
-  const esgSections = orderSustainability(ESG_SECTIONS, siteSettings.sustainabilityNav);
   const { data } = useQuery(footerQuery());
   const st = data?.settings;
   const autoscroll = st?.groupAutoscroll ?? true;
@@ -100,6 +99,7 @@ export function SiteFooter({ sustainabilityOnly = false }: { sustainabilityOnly?
     return () => window.clearInterval(t);
   }, [autoscroll, data]);
   const COLUMNS = data ? data.columns : FALLBACK_COLUMNS.map((c) => ({ title: c.title, links: c.links.map((l) => ({ ...l, newTab: false })) }));
+  const visibleColumns = sustainabilityOnly ? COLUMNS.filter((col) => col.links.some((link) => link.href === "/sustainability" || link.href.startsWith("/esg/"))) : COLUMNS;
   const GROUP_COMPANIES = data ? data.companies.map((c) => ({ name: c.name, href: c.showLink ? c.url : null, logo: c.showLogo ? c.logo : null, showName: c.showName })) : FALLBACK_COMPANIES;
   const description = st?.description ?? "An integrated infrastructure developer delivering water, transportation, irrigation, environment and urban infrastructure across India and overseas.";
   const address = st?.address ?? "Ramky Grandiose, Sy. No. 136/2 & 4, Gachibowli, Hyderabad 500032, India";
@@ -140,18 +140,7 @@ export function SiteFooter({ sustainabilityOnly = false }: { sustainabilityOnly?
           </div>
 
           <div className="grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
-            {sustainabilityOnly ? (
-              <div className="sm:col-span-2 lg:col-span-3 xl:col-span-5">
-                <h3 className="text-xs font-semibold uppercase tracking-[0.18em] text-footer-accent">Sustainability</h3>
-                <ul className="mt-4 grid gap-3 sm:grid-cols-2">
-                  {esgSections.map((section) => (
-                    <li key={section.slug}>
-                      <Link to="/esg/$slug" params={{ slug: section.slug }} className="text-sm text-muted-foreground transition-colors hover:text-footer-accent"><Formatted text={section.title} /></Link>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ) : COLUMNS.map((col) => (
+            {visibleColumns.map((col) => (
               <div key={col.title + col.links.length}>
                 <h3 className="text-xs font-semibold uppercase tracking-[0.18em] text-footer-accent">
                   {col.title}
@@ -176,20 +165,6 @@ export function SiteFooter({ sustainabilityOnly = false }: { sustainabilityOnly?
                 </ul>
               </div>
             ))}
-            {!sustainabilityOnly && (
-              <div>
-                <h3 className="text-xs font-semibold uppercase tracking-[0.18em] text-footer-accent">
-                  <Link to="/sustainability" className="hover:text-brand-orange">Sustainability</Link>
-                </h3>
-                <ul className="mt-4 space-y-2.5">
-                  {esgSections.map((section) => (
-                    <li key={section.slug}>
-                      <Link to="/esg/$slug" params={{ slug: section.slug }} className="text-sm text-muted-foreground transition-colors hover:text-footer-accent">{section.title}</Link>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
           </div>
         </div>
 

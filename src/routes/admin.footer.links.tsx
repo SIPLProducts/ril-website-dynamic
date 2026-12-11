@@ -9,6 +9,7 @@ import { AdminShell } from "@/components/admin/AdminShell";
 import { AdminDialog, FormSection, adminSelect } from "@/components/admin/AdminDialog";
 import { confirmDelete } from "@/components/admin/ConfirmDelete";
 import { Button } from "@/components/ui/button";
+import { SUSTAINABILITY_FOOTER_LINKS } from "@/lib/footer-sustainability";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
@@ -20,6 +21,15 @@ export const Route = createFileRoute("/admin/footer/links")({
     if (!staff) throw redirect({ to: "/admin/login" });
     return { staff };
   },
+  head: () => ({ meta: [
+    { title: "Footer Link Columns | Ramky Admin" },
+    { name: "description", content: "Manage Ramky website footer columns and links." },
+    { property: "og:title", content: "Footer Link Columns | Ramky Admin" },
+    { property: "og:description", content: "Manage Ramky website footer columns and links." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+    { name: "robots", content: "noindex" },
+  ] }),
   component: Page,
 });
 
@@ -46,10 +56,8 @@ const SITE_PAGES: { label: string; href: string }[] = [
   { label: "Investors — Corporate Governance", href: "/investors?cat=corporate-governance" },
   { label: "Investors — Shareholders Information", href: "/investors?cat=shareholders-information" },
   { label: "Investors — Stock Exchange Filings", href: "/investors?cat=stock-exchange-filings" },
-  { label: "Sustainability — Environmental", href: "/esg/environmental" },
-  { label: "Sustainability — Social", href: "/esg/social" },
-  { label: "Sustainability — Governance", href: "/esg/governance" },
-  { label: "Sustainability — Sustainability (ESG) Reports", href: "/esg/esg-reporting" },
+  { label: "Sustainability", href: "/sustainability" },
+  ...SUSTAINABILITY_FOOTER_LINKS.map((link) => ({ ...link, label: `Sustainability — ${link.label}` })), 
 ];
 
 function Page() {
@@ -100,7 +108,7 @@ function Page() {
         <section className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card p-5 shadow-sm">
           <div>
             <h2 className="font-display text-xl font-bold">Footer link columns</h2>
-            <p className="text-sm text-muted-foreground">The link columns at the bottom of every website page (Company, Businesses, People & Careers, Investors). Each card below is one column.</p>
+            <p className="text-sm text-muted-foreground">The link columns at the bottom of every website page (Company, Businesses, People & Careers, Investors, Sustainability). Each card below is one column.</p>
           </div>
           <div className="flex gap-2">
             <Button variant="outline" asChild><a href="/#contact" target="_blank" rel="noreferrer"><ExternalLink className="size-4" /> View on website</a></Button>
