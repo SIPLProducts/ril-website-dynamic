@@ -75,6 +75,7 @@ export function HeaderDropdown({
           <ChevronDown className={`size-3.5 transition-transform ${open ? "rotate-180" : ""}`} />
         </Button>
       </div>
+      {mega && open && <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-5" />}
       <div
         id={`header-${id}-panel`}
         hidden={!open}
