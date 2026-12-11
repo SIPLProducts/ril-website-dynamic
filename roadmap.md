@@ -1,5 +1,5 @@
-- [ ] Move Sustainability to the existing Footer editor, seed Cloud data, ship a one-time self-hosted upgrade, and verify editing/public display.
 # Roadmap
+- [x] Move Sustainability to Footer editor; Cloud seeded, Admin add/hide/delete and public read-back verified, regression test and preview build pass. Production requires SQL 41 once, then rebuild/redeploy.
 - [x] Add History & Milestones automatic scrolling with playback controls; four regression tests pass, playback/pause/manual selection/resume verified at 1440px and 360px with no runtime errors or horizontal overflow; preview build OK. Production requires rebuild/redeploy.
 - [x] Add Careers beside Accolades with Current Positions navigation; verified at 1440px, 1024px and 360px, with the mobile menu scrollable, 16 regression tests passing and preview build OK. Production requires rebuild/redeploy.
 - [x] Ensure new PDF tabs explicitly carry Ramky branding and standardize Quarterly Results actions to Open; older/recent years and a real PDF verified in-browser, original tab retained, Ramky favicon metadata confirmed, mobile has no overflow, 17 investor regression tests pass. Production requires publishing or rebuild/redeploy; native browser tab chrome is not visible in headless screenshots.
