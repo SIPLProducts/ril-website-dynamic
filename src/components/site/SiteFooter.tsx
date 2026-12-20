@@ -9,6 +9,8 @@ import { opensSectionTab } from "./SectionHeader";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useRef } from "react";
 import { footerQuery } from "@/lib/footer.functions";
+import { pageListQuery } from "@/lib/page-lists.functions";
+import { OfficeCards } from "./OfficeCards";
 import logoAsset from "@/assets/ramky-logo-transparent.png.asset.json";
 import milesCityLogo from "@/assets/miles-city.png.asset.json";
 import ramkyEstatesLogo from "@/assets/ramky-estates.svg.asset.json";
@@ -84,6 +86,7 @@ export function SiteFooter({ sustainabilityOnly = false }: { sustainabilityOnly?
   const siteSettings = useSiteSettings();
   const imageDisplays = siteSettings.imageDisplays;
   const { data } = useQuery(footerQuery());
+  const { data: offices = [] } = useQuery({ ...pageListQuery("contact_offices"), enabled: !sustainabilityOnly });
   const st = data?.settings;
   const autoscroll = st?.groupAutoscroll ?? true;
   const rail = useRef<HTMLDivElement>(null);
@@ -110,7 +113,7 @@ export function SiteFooter({ sustainabilityOnly = false }: { sustainabilityOnly?
   return (
     <footer id="contact" className="border-t-2 border-footer-accent bg-footer-background text-foreground">
       <div className="mx-auto max-w-[1400px] px-5 py-16 lg:px-10">
-        <div className="grid gap-12 lg:grid-cols-[1fr_3fr]">
+        <section aria-label="Office contacts" className="grid gap-8 lg:grid-cols-[1fr_3fr]">
           <div>
             <img
               src={logo}
@@ -123,7 +126,7 @@ export function SiteFooter({ sustainabilityOnly = false }: { sustainabilityOnly?
             <p className="mt-5 max-w-sm text-sm leading-relaxed text-muted-foreground">
               {sustainabilityOnly ? "Environmental, social and governance commitments at Ramky Infrastructure." : description}
             </p>
-            {!sustainabilityOnly && (
+            {!sustainabilityOnly && offices.length === 0 && (
             <ul className="mt-6 space-y-3 text-sm text-foreground/80">
               {address && <li className="flex gap-3">
                 <MapPin className="mt-0.5 size-4 shrink-0 text-brand-orange" />
@@ -141,7 +144,13 @@ export function SiteFooter({ sustainabilityOnly = false }: { sustainabilityOnly?
             )}
           </div>
 
-          <div className="grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+          {!sustainabilityOnly && offices.length > 0 && <OfficeCards offices={offices} />}
+        </section>
+
+        <hr className="footer-rule mt-10" aria-hidden="true" />
+        <nav aria-labelledby="footer-quick-access-heading" className="pt-8">
+          <h2 id="footer-quick-access-heading" className="mb-6 text-xl font-semibold text-footer-accent">Quick Access</h2>
+          <div className="grid gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-5">
             {visibleColumns.map((col) => (
               <div key={col.title + col.links.length}>
                 <h3 className="text-xs font-semibold uppercase tracking-[0.18em] text-footer-accent">
@@ -168,7 +177,7 @@ export function SiteFooter({ sustainabilityOnly = false }: { sustainabilityOnly?
               </div>
             ))}
           </div>
-        </div>
+        </nav>
 
         {!sustainabilityOnly && <><hr className="footer-rule mt-14" aria-hidden="true" />
         <section className="pt-10" aria-labelledby="group-companies-heading">
