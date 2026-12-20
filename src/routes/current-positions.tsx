@@ -143,9 +143,9 @@ function CurrentPositionsPage() {
         </div>
         <fieldset
           disabled={!hydrated}
-          className="mt-1 grid min-w-0 gap-3 sm:grid-cols-2 lg:grid-cols-5"
+          className="mt-1 grid min-w-0 gap-3 sm:grid-cols-2 md:grid-cols-5"
         >
-          <div className="min-w-0 lg:col-span-2">
+          <div className="min-w-0 md:col-span-2">
             <label htmlFor="job-search" className="text-sm font-medium">
               Search positions
             </label>
