@@ -625,6 +625,49 @@ export type Database = {
         }
         Relationships: []
       }
+      contact_offices: {
+        Row: {
+          address: string
+          city: string
+          details: string
+          email: string
+          fax: string
+          id: string
+          office_type: string
+          phone: string
+          published: boolean
+          sort_order: number
+          title: string
+        }
+        ComputedFields: never
+        Insert: {
+          address?: string
+          city?: string
+          details?: string
+          email?: string
+          fax?: string
+          id?: string
+          office_type?: string
+          phone?: string
+          published?: boolean
+          sort_order?: number
+          title?: string
+        }
+        Update: {
+          address?: string
+          city?: string
+          details?: string
+          email?: string
+          fax?: string
+          id?: string
+          office_type?: string
+          phone?: string
+          published?: boolean
+          sort_order?: number
+          title?: string
+        }
+        Relationships: []
+      }
       contact_submissions: {
         Row: {
           created_at: string

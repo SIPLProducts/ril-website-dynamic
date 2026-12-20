@@ -4,7 +4,7 @@ import { z } from "zod";
 import { publishedFileUrl } from "@/lib/file-url";
 
 /** Admin-editable lists shown on public pages. */
-export const PAGE_LIST_TABLES = ["history_milestones", "subsidiaries", "management_system_items", "careers_landing_cards", "careers_badges", "strength_pillars", "strength_items"] as const;
+export const PAGE_LIST_TABLES = ["history_milestones", "subsidiaries", "management_system_items", "careers_landing_cards", "careers_badges", "strength_pillars", "strength_items", "contact_offices"] as const;
 export type PageListTable = (typeof PAGE_LIST_TABLES)[number];
 export type PageListRow = Record<string, string | null> & { id: string };
 
@@ -14,7 +14,7 @@ export const getPageList = createServerFn({ method: "GET" })
   .inputValidator((d: { table: PageListTable }) => z.object({ table: z.enum(PAGE_LIST_TABLES) }).parse(d))
   .handler(async ({ data }) => {
     const { publicFileClient } = await import("@/lib/public-files.server");
-    const { data: rows, error } = await publicFileClient().from(data.table).select("*").eq("published", true).order("sort_order");
+    const { data: rows, error } = await publicFileClient().from(data.table).select("*").eq("published", true).order("sort_order").order("id");
     if (error) throw new Error(error.message);
     return (rows ?? []).map((r) => {
       const out: PageListRow = { id: String(r.id) };

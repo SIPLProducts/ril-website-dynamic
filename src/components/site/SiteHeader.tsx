@@ -258,15 +258,15 @@ export function SiteHeader() {
               Open Positions
             </Link>
           </HeaderDropdown>
-          <a
-            href="/#contact"
+          <Link
+            to="/contact"
             style={o("contact")}
             inert={sustainabilityOnly}
             aria-disabled={sustainabilityOnly || undefined}
             className="rounded-sm bg-brand-orange px-5 py-2.5 font-display text-[0.78rem] font-semibold uppercase tracking-[0.12em] text-accent-foreground transition-opacity hover:opacity-90"
           >
             Contact
-          </a>
+          </Link>
         </nav>
 
         <Button
@@ -451,14 +451,14 @@ export function SiteHeader() {
                   Open Positions
                 </Link>
               </div>
-              <a
-                href="/#contact"
+              <Link
+                to="/contact"
                 style={o("contact")}
                 onClick={() => setOpen(false)}
                 className="block border-b border-border py-3 font-display text-sm font-semibold uppercase tracking-[0.08em] text-foreground/80"
               >
                 Contact
-              </a>
+              </Link>
             </>
           )}
         </nav>

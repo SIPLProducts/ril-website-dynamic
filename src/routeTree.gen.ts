@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AccoladesRouteImport } from './routes/accolades'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as CareersRouteImport } from './routes/careers'
+import { Route as ContactRouteImport } from './routes/contact'
 import { Route as CurrentPositionsRouteImport } from './routes/current-positions'
 import { Route as DocumentRouteImport } from './routes/document'
 import { Route as HistoryMilestonesRouteImport } from './routes/history-milestones'
@@ -51,6 +52,7 @@ import { Route as AdminCareersLifeRouteImport } from './routes/admin.careers.lif
 import { Route as AdminCareersPositionsRouteImport } from './routes/admin.careers.positions'
 import { Route as AdminCompanyCsrRouteImport } from './routes/admin.company.csr'
 import { Route as AdminCompanyMediaRouteImport } from './routes/admin.company.media'
+import { Route as AdminCompanyOfficesRouteImport } from './routes/admin.company.offices'
 import { Route as AdminFooterContactRouteImport } from './routes/admin.footer.contact'
 import { Route as AdminFooterGroupCompaniesRouteImport } from './routes/admin.footer.group-companies'
 import { Route as AdminFooterLinksRouteImport } from './routes/admin.footer.links'
@@ -82,6 +84,11 @@ const AdminRoute = AdminRouteImport.update({
 const CareersRoute = CareersRouteImport.update({
   id: '/careers',
   path: '/careers',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ContactRoute = ContactRouteImport.update({
+  id: '/contact',
+  path: '/contact',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CurrentPositionsRoute = CurrentPositionsRouteImport.update({
@@ -280,6 +287,11 @@ const AdminCompanyMediaRoute = AdminCompanyMediaRouteImport.update({
   path: '/company/media',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminCompanyOfficesRoute = AdminCompanyOfficesRouteImport.update({
+  id: '/company/offices',
+  path: '/company/offices',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminFooterContactRoute = AdminFooterContactRouteImport.update({
   id: '/footer/contact',
   path: '/footer/contact',
@@ -349,6 +361,7 @@ export interface FileRoutesByFullPath {
   '/accolades': typeof AccoladesRoute
   '/admin': typeof AdminRouteWithChildren
   '/careers': typeof CareersRoute
+  '/contact': typeof ContactRoute
   '/current-positions': typeof CurrentPositionsRoute
   '/document': typeof DocumentRoute
   '/history-milestones': typeof HistoryMilestonesRoute
@@ -386,6 +399,7 @@ export interface FileRoutesByFullPath {
   '/admin/careers/positions': typeof AdminCareersPositionsRoute
   '/admin/company/csr': typeof AdminCompanyCsrRoute
   '/admin/company/media': typeof AdminCompanyMediaRoute
+  '/admin/company/offices': typeof AdminCompanyOfficesRoute
   '/admin/footer/contact': typeof AdminFooterContactRoute
   '/admin/footer/group-companies': typeof AdminFooterGroupCompaniesRoute
   '/admin/footer/links': typeof AdminFooterLinksRoute
@@ -404,6 +418,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/accolades': typeof AccoladesRoute
   '/careers': typeof CareersRoute
+  '/contact': typeof ContactRoute
   '/current-positions': typeof CurrentPositionsRoute
   '/document': typeof DocumentRoute
   '/history-milestones': typeof HistoryMilestonesRoute
@@ -441,6 +456,7 @@ export interface FileRoutesByTo {
   '/admin/careers/positions': typeof AdminCareersPositionsRoute
   '/admin/company/csr': typeof AdminCompanyCsrRoute
   '/admin/company/media': typeof AdminCompanyMediaRoute
+  '/admin/company/offices': typeof AdminCompanyOfficesRoute
   '/admin/footer/contact': typeof AdminFooterContactRoute
   '/admin/footer/group-companies': typeof AdminFooterGroupCompaniesRoute
   '/admin/footer/links': typeof AdminFooterLinksRoute
@@ -461,6 +477,7 @@ export interface FileRoutesById {
   '/accolades': typeof AccoladesRoute
   '/admin': typeof AdminRouteWithChildren
   '/careers': typeof CareersRoute
+  '/contact': typeof ContactRoute
   '/current-positions': typeof CurrentPositionsRoute
   '/document': typeof DocumentRoute
   '/history-milestones': typeof HistoryMilestonesRoute
@@ -498,6 +515,7 @@ export interface FileRoutesById {
   '/admin/careers/positions': typeof AdminCareersPositionsRoute
   '/admin/company/csr': typeof AdminCompanyCsrRoute
   '/admin/company/media': typeof AdminCompanyMediaRoute
+  '/admin/company/offices': typeof AdminCompanyOfficesRoute
   '/admin/footer/contact': typeof AdminFooterContactRoute
   '/admin/footer/group-companies': typeof AdminFooterGroupCompaniesRoute
   '/admin/footer/links': typeof AdminFooterLinksRoute
@@ -519,6 +537,7 @@ export interface FileRouteTypes {
     | '/accolades'
     | '/admin'
     | '/careers'
+    | '/contact'
     | '/current-positions'
     | '/document'
     | '/history-milestones'
@@ -556,6 +575,7 @@ export interface FileRouteTypes {
     | '/admin/careers/positions'
     | '/admin/company/csr'
     | '/admin/company/media'
+    | '/admin/company/offices'
     | '/admin/footer/contact'
     | '/admin/footer/group-companies'
     | '/admin/footer/links'
@@ -574,6 +594,7 @@ export interface FileRouteTypes {
     | '/'
     | '/accolades'
     | '/careers'
+    | '/contact'
     | '/current-positions'
     | '/document'
     | '/history-milestones'
@@ -611,6 +632,7 @@ export interface FileRouteTypes {
     | '/admin/careers/positions'
     | '/admin/company/csr'
     | '/admin/company/media'
+    | '/admin/company/offices'
     | '/admin/footer/contact'
     | '/admin/footer/group-companies'
     | '/admin/footer/links'
@@ -630,6 +652,7 @@ export interface FileRouteTypes {
     | '/accolades'
     | '/admin'
     | '/careers'
+    | '/contact'
     | '/current-positions'
     | '/document'
     | '/history-milestones'
@@ -667,6 +690,7 @@ export interface FileRouteTypes {
     | '/admin/careers/positions'
     | '/admin/company/csr'
     | '/admin/company/media'
+    | '/admin/company/offices'
     | '/admin/footer/contact'
     | '/admin/footer/group-companies'
     | '/admin/footer/links'
@@ -687,6 +711,7 @@ export interface RootRouteChildren {
   AccoladesRoute: typeof AccoladesRoute
   AdminRoute: typeof AdminRouteWithChildren
   CareersRoute: typeof CareersRoute
+  ContactRoute: typeof ContactRoute
   CurrentPositionsRoute: typeof CurrentPositionsRoute
   DocumentRoute: typeof DocumentRoute
   HistoryMilestonesRoute: typeof HistoryMilestonesRoute
@@ -732,6 +757,13 @@ declare module '@tanstack/react-router' {
       path: '/careers'
       fullPath: '/careers'
       preLoaderRoute: typeof CareersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/contact': {
+      id: '/contact'
+      path: '/contact'
+      fullPath: '/contact'
+      preLoaderRoute: typeof ContactRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/current-positions': {
@@ -1000,6 +1032,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminCompanyMediaRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/company/offices': {
+      id: '/admin/company/offices'
+      path: '/company/offices'
+      fullPath: '/admin/company/offices'
+      preLoaderRoute: typeof AdminCompanyOfficesRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/footer/contact': {
       id: '/admin/footer/contact'
       path: '/footer/contact'
@@ -1110,6 +1149,7 @@ interface AdminRouteChildren {
   AdminCareersPositionsRoute: typeof AdminCareersPositionsRoute
   AdminCompanyCsrRoute: typeof AdminCompanyCsrRoute
   AdminCompanyMediaRoute: typeof AdminCompanyMediaRoute
+  AdminCompanyOfficesRoute: typeof AdminCompanyOfficesRoute
   AdminFooterContactRoute: typeof AdminFooterContactRoute
   AdminFooterGroupCompaniesRoute: typeof AdminFooterGroupCompaniesRoute
   AdminFooterLinksRoute: typeof AdminFooterLinksRoute
@@ -1148,6 +1188,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminCareersPositionsRoute: AdminCareersPositionsRoute,
   AdminCompanyCsrRoute: AdminCompanyCsrRoute,
   AdminCompanyMediaRoute: AdminCompanyMediaRoute,
+  AdminCompanyOfficesRoute: AdminCompanyOfficesRoute,
   AdminFooterContactRoute: AdminFooterContactRoute,
   AdminFooterGroupCompaniesRoute: AdminFooterGroupCompaniesRoute,
   AdminFooterLinksRoute: AdminFooterLinksRoute,
@@ -1170,6 +1211,7 @@ const rootRouteChildren: RootRouteChildren = {
   AccoladesRoute: AccoladesRoute,
   AdminRoute: AdminRouteWithChildren,
   CareersRoute: CareersRoute,
+  ContactRoute: ContactRoute,
   CurrentPositionsRoute: CurrentPositionsRoute,
   DocumentRoute: DocumentRoute,
   HistoryMilestonesRoute: HistoryMilestonesRoute,

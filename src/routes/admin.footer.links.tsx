@@ -39,6 +39,7 @@ type LinkRow = { id: string; column_id: string; label: string; href: string; new
 /** Website pages offered in the link picker. */
 const SITE_PAGES: { label: string; href: string }[] = [
   { label: "Home", href: "/" },
+  { label: "Contact Us", href: "/contact" },
   { label: "About Us (home section)", href: "/#about" },
   { label: "Management (home section)", href: "/#management" },
   { label: "Capabilities (home section)", href: "/#businesses" },

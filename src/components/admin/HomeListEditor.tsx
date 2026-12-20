@@ -15,10 +15,11 @@ import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { RichField } from "@/components/admin/RichField";
 import { plainText } from "@/lib/strength-style";
+import { officeValidation } from "@/lib/contact-offices";
 import { DEFAULT_RESOLUTION, IMAGE_RESOLUTIONS, isVideo, uniformImage } from "@/lib/image-resolution";
 import { refreshHome, removeHomeFile, uploadHomeFile, useHomePreview } from "@/lib/home-highlights-admin";
 
-type Table = "home_hero_slides" | "home_stats" | "home_journey_milestones" | "history_milestones" | "subsidiaries" | "management_system_items" | "careers_landing_cards" | "careers_badges" | "strength_pillars" | "strength_items";
+type Table = "home_hero_slides" | "home_stats" | "home_journey_milestones" | "history_milestones" | "subsidiaries" | "management_system_items" | "careers_landing_cards" | "careers_badges" | "strength_pillars" | "strength_items" | "contact_offices";
 export type Field = { key: string; label: string; required?: boolean; long?: boolean; max?: number; placeholder?: string; options?: { value: string; label: string }[]; rich?: boolean; plain?: boolean };
 /** Optional extra file (e.g. a PDF) saved as "storage:" in `key`. */
 export type DocField = { key: string; label: string; accept: string; hint: string };
@@ -40,6 +41,10 @@ export function HomeListEditor({ table, title, help, itemName, icon, fields, wit
   } , queryKey: ["admin-" + table, filter?.value ?? ""] });
   const refresh = () => { qc.invalidateQueries({ queryKey: ["admin-" + table] }); qc.invalidateQueries({ queryKey: ["page-list", table] }); refreshHome(qc); };
   async function toggle(r: Row) {
+    if (table === "contact_offices" && !r.published) {
+      const message = officeValidation(r, true);
+      if (message) { toast.error(message); return; }
+    }
     const { error } = await supabase.from(table).update({ published: !r.published }).eq("id", r.id);
     if (error) toast.error(error.message); else refresh();
   }
@@ -123,6 +128,10 @@ function ItemDialog({ resolution, table, icon, itemName, fields, withImage, imag
   const [res, setRes] = useState<string>(DEFAULT_RESOLUTION);
   const [resChanged, setResChanged] = useState(false);
   async function save() {
+    if (table === "contact_offices") {
+      const message = officeValidation(f, published);
+      if (message) { toast.error(message); return; }
+    }
         if (withImage && !imageOptional && !file && !row?.image_url) { toast.error("Please upload a photo"); return; }
     setSaving(true);
     try {
@@ -160,11 +169,11 @@ function ItemDialog({ resolution, table, icon, itemName, fields, withImage, imag
                 {x.options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
               </select></div>
           ) : !x.plain ? <div key={x.key} className="sm:col-span-2"><RichField label={x.label} max={x.max ?? 200} value={f[x.key] ?? ""} onChange={(v) => setF({ ...f, [x.key]: v })} /></div> : (
-            <div key={x.key}><Label>{x.label}</Label><Input maxLength={x.max ?? 200} placeholder={x.placeholder} value={f[x.key]} onChange={(e) => setF({ ...f, [x.key]: e.target.value })} /></div>
+            <div key={x.key}><Label>{x.label}</Label><Input aria-label={x.label} maxLength={x.max ?? 200} placeholder={x.placeholder} value={f[x.key]} onChange={(e) => setF({ ...f, [x.key]: e.target.value })} /></div>
           ))}
         </div>
         {fields.filter((x) => x.long).map((x) => !x.plain ? <RichField key={x.key} long label={x.label} max={x.max ?? 800} value={f[x.key] ?? ""} onChange={(v) => setF({ ...f, [x.key]: v })} /> : (
-          <div key={x.key}><Label>{x.label}</Label><Textarea rows={3} maxLength={x.max ?? 800} placeholder={x.placeholder} value={f[x.key]} onChange={(e) => setF({ ...f, [x.key]: e.target.value })} /></div>
+          <div key={x.key}><Label>{x.label}</Label><Textarea aria-label={x.label} rows={3} maxLength={x.max ?? 800} placeholder={x.placeholder} value={f[x.key]} onChange={(e) => setF({ ...f, [x.key]: e.target.value })} /></div>
         ))}
         <label className="flex items-center gap-3 text-sm"><Switch checked={published} onCheckedChange={setPublished} /> Live on website</label>
       </FormSection>
