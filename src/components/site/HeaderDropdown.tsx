@@ -81,17 +81,19 @@ export function HeaderDropdown({
         hidden={!open}
         className={
           mega
-            ? "absolute left-1/2 top-full w-[min(880px,calc(100vw-40px))] -translate-x-1/2 pt-1"
+            ? "absolute inset-x-0 top-full w-full"
             : `absolute ${id === "careers" ? "right-0" : "left-0"} top-full min-w-60 pt-5`
         }
       >
         <div
-          className="max-h-[calc(100dvh-110px)] overflow-y-auto rounded-sm border border-border bg-background p-4 shadow-xl"
+          className={mega
+            ? "max-h-[calc(100dvh-110px)] overflow-y-auto border-y border-border bg-background shadow-xl"
+            : "max-h-[calc(100dvh-110px)] overflow-y-auto rounded-sm border border-border bg-background p-4 shadow-xl"}
           onClick={(event) => {
             if (event.target instanceof Element && event.target.closest("a")) onChange(null);
           }}
         >
-          {children}
+          {mega ? <div className="mx-auto max-w-[1400px] px-5 py-6 xl:px-10">{children}</div> : children}
         </div>
       </div>
     </div>

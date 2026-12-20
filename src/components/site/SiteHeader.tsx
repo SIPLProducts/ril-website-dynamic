@@ -56,7 +56,7 @@ export function SiteHeader() {
         scrolled ? "bg-background shadow-md" : "bg-background/90 backdrop-blur-sm"
       }`}
     >
-      <div className="relative mx-auto flex max-w-[1400px] items-center gap-4 px-5 py-2 xl:px-10">
+      <div className="mx-auto flex max-w-[1400px] items-center gap-4 px-5 py-2 xl:px-10">
         <a
           href="/#top"
           inert={sustainabilityOnly}

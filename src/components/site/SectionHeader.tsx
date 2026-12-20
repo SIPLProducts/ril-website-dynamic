@@ -40,7 +40,7 @@ export function SectionHeader({ section }: { section: "investors" | "sustainabil
   const linkClass = "flex min-h-11 items-center text-sm font-semibold text-foreground/80 transition-colors hover:text-brand-blue";
   return (
     <header className="fixed inset-x-0 top-0 z-50 border-b bg-background shadow-sm">
-      <div className="relative mx-auto flex max-w-[1400px] items-center gap-4 px-5 py-2 lg:px-10">
+      <div className="mx-auto flex max-w-[1400px] items-center gap-4 px-5 py-2 lg:px-10">
         <a href="/" aria-label="Ramky Infrastructure home" className="shrink-0">
           <img src={logo.url} alt="Ramky Infrastructure" width={140} height={132} className="h-14 w-auto object-contain" />
         </a>
