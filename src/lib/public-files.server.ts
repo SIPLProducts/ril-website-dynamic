@@ -26,6 +26,7 @@ export async function isPublishedFile(sb: SupabaseClient<Database>, path: string
     sb.from("career_flyers").select("id").eq("url", ref).eq("published", true).limit(1),
     sb.from("esg_items").select("id").eq("url", ref).eq("published", true).limit(1),
     sb.from("management_system_items").select("id").eq("doc_url", ref).eq("published", true).limit(1),
+    sb.from("careers_badges").select("id").eq("image_url", ref).eq("published", true).limit(1),
     sb.from("careers_landing_cards").select("id").eq("image_url", ref).eq("published", true).limit(1),
     sb.from("home_journey_milestones").select("id").eq("image_url", ref).eq("published", true).limit(1),
     sb.from("strength_pillars").select("id").eq("image_url", ref).eq("published", true).limit(1),

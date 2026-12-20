@@ -18,7 +18,7 @@ import { plainText } from "@/lib/strength-style";
 import { DEFAULT_RESOLUTION, IMAGE_RESOLUTIONS, isVideo, uniformImage } from "@/lib/image-resolution";
 import { refreshHome, removeHomeFile, uploadHomeFile, useHomePreview } from "@/lib/home-highlights-admin";
 
-type Table = "home_hero_slides" | "home_stats" | "home_journey_milestones" | "history_milestones" | "subsidiaries" | "management_system_items" | "careers_landing_cards" | "strength_pillars" | "strength_items";
+type Table = "home_hero_slides" | "home_stats" | "home_journey_milestones" | "history_milestones" | "subsidiaries" | "management_system_items" | "careers_landing_cards" | "careers_badges" | "strength_pillars" | "strength_items";
 export type Field = { key: string; label: string; required?: boolean; long?: boolean; max?: number; placeholder?: string; options?: { value: string; label: string }[]; rich?: boolean; plain?: boolean };
 /** Optional extra file (e.g. a PDF) saved as "storage:" in `key`. */
 export type DocField = { key: string; label: string; accept: string; hint: string };
@@ -135,7 +135,7 @@ function ItemDialog({ resolution, table, icon, itemName, fields, withImage, imag
         if (stored) registerImageOptions(upload, { ...stored, resolution: IMAGE_RESOLUTIONS.find((x) => x.value === res)?.value ?? stored.resolution });
       }
       if (resolution && upload && !hasImageOptions(upload)) upload = await uniformImage(upload, res);
-      else if (withImage && upload && !hasImageOptions(upload) && upload.type.startsWith("image/")) upload = await uniformImage(upload, "1600x900");
+      else if (table !== "careers_badges" && withImage && upload && !hasImageOptions(upload) && upload.type.startsWith("image/")) upload = await uniformImage(upload, "1600x900");
       if (withImage && upload) payload["image_url"] = await uploadHomeFile(table, upload);
       else if (withImage && imageOptional && clearImage && row?.image_url) payload["image_url"] = null;
       if (doc && docFile) payload[doc.key] = await uploadHomeFile(table, docFile);
@@ -177,7 +177,7 @@ function ItemDialog({ resolution, table, icon, itemName, fields, withImage, imag
             </div>
           )}
           {clearImage && !file && <p className="text-sm text-muted-foreground">Photo will be removed when you save. <button type="button" className="underline" onClick={() => setClearImage(false)}>Undo</button></p>}
-          <FileDropzone imageRef={clearImage || isVideo(row?.image_url) ? null : row?.image_url as string | undefined} file={file} onFile={(x) => { setFile(x); if (x) setClearImage(false); }} accept={resolution ? "image/png,image/jpeg,image/webp,image/gif,video/mp4,video/webm" : "image/png,image/jpeg,image/webp"} hint={resolution ? "Photo, GIF or video (MP4/WebM, up to 50 MB)." : "PNG, JPG or WebP."} />
+          <FileDropzone imageOptions={table !== "careers_badges"} imageRef={clearImage || isVideo(row?.image_url) ? null : row?.image_url as string | undefined} file={file} onFile={(x) => { setFile(x); if (x) setClearImage(false); }} accept={resolution ? "image/png,image/jpeg,image/webp,image/gif,video/mp4,video/webm" : "image/png,image/jpeg,image/webp"} hint={resolution ? "Photo, GIF or video (MP4/WebM, up to 50 MB)." : "PNG, JPG or WebP."} />
           {resolution && (
             <div><Label>Image resolution</Label>
               <select aria-label="Image resolution" className="mt-1 h-10 w-full rounded-md border border-input bg-background px-3 text-sm" value={res} onChange={(e) => { setRes(e.target.value); setResChanged(true); }}>

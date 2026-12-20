@@ -29,6 +29,15 @@ describe("uploaded media on every address", () => {
   it("allows a saved published group-company logo", async () => {
     expect(await isPublishedFile(clientFor({ group_companies: [{ id: "company", published: true, logo_url: "storage:footer/logo.png" }] }), "footer/logo.png")).toBe(true);
   });
+  it("allows an exact published employer badge reference", async () => {
+    expect(await isPublishedFile(clientFor({ careers_badges: [{ id: "badge", published: true, image_url: "storage:home/badges/badge.png" }] }), "home/badges/badge.png")).toBe(true);
+  });
+  it("denies an unpublished employer badge", async () => {
+    expect(await isPublishedFile(clientFor({ careers_badges: [{ id: "badge", published: false, image_url: "storage:home/badges/badge.png" }] }), "home/badges/badge.png")).toBe(false);
+  });
+  it("denies an unreferenced employer badge file", async () => {
+    expect(await isPublishedFile(clientFor({ careers_badges: [{ id: "badge", published: true, image_url: "storage:home/badges/other.png" }] }), "home/badges/badge.png")).toBe(false);
+  });
   it("denies an unpublished company logo", async () => {
     expect(await isPublishedFile(clientFor({ group_companies: [{ published: false, logo_url: "storage:footer/logo.png" }] }), "footer/logo.png")).toBe(false);
   });

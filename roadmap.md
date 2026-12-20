@@ -54,3 +54,5 @@
 - [x] Fix touch-enabled tablet header dropdowns and viewport positioning; mobile menu to Quarterly Results, Investor category/subtabs, ESG tabs, all five tablet dropdowns and desktop hover verified at 375/390/430/768/820/1024/1366px, with no page errors or overflow; 12 regression tests pass. Production requires rebuilding/redeploying the frontend.
 
 - [x] Rename Current Positions to Open Positions in public and Admin labels and saved default content; desktop/mobile headings, tabs, menu navigation, saved footer and Careers cards verified, six existing tests pass and preview build OK. Existing URLs and editing controls unchanged; production requires SQL 42 for saved default labels plus frontend rebuild/redeployment.
+
+- [x] Add Careers badge upload/edit/publish controls and split landing page; desktop/tablet/mobile display verified with temporary content removed, 20 badge/upload/file-privacy tests pass, preview build OK and independent review clean. Production requires SQL 45 before frontend rebuild/redeployment; signed-in Admin persistence not exercised.

@@ -274,6 +274,13 @@
       "when": 1797767920644,
       "tag": "0038_career_vacancy_categories_search",
       "breakpoints": true
+    },
+    {
+      "idx": 39,
+      "version": "7",
+      "when": 1797769810812,
+      "tag": "0039_careers_badges",
+      "breakpoints": true
     }
   ]
 }

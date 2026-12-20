@@ -424,6 +424,37 @@ export type Database = {
         }
         Relationships: []
       }
+      careers_badges: {
+        Row: {
+          alt_text: string
+          caption: string
+          id: string
+          image_url: string | null
+          published: boolean
+          sort_order: number
+          title: string
+        }
+        ComputedFields: never
+        Insert: {
+          alt_text?: string
+          caption?: string
+          id?: string
+          image_url?: string | null
+          published?: boolean
+          sort_order?: number
+          title?: string
+        }
+        Update: {
+          alt_text?: string
+          caption?: string
+          id?: string
+          image_url?: string | null
+          published?: boolean
+          sort_order?: number
+          title?: string
+        }
+        Relationships: []
+      }
       careers_landing_cards: {
         Row: {
           created_at: string
