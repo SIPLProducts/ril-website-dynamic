@@ -36,17 +36,17 @@ function CareersPage() {
   const { data } = useSuspenseQuery(pageListQuery("careers_landing_cards"));
   const { data: badges } = useSuspenseQuery(pageListQuery("careers_badges"));
   const cards = data?.length ? data.map((r) => ({ id: r.id, eyebrow: r["eyebrow"] ?? "", title: r["title"] ?? "", text: r["text"] ?? "", href: r["href"] || "/careers", image: r["image_url"] })) : DEFAULT_CARDS;
-  return <CareersLayout title="People & Careers" landing compact>
+  return <CareersLayout title="People & Careers" landing>
     <CareersBadgeLayout badges={badges}>
-    <div className="grid min-w-0 items-stretch gap-3 md:grid-cols-2">
+    <div className="grid min-w-0 items-stretch gap-5 md:grid-cols-2">
       {cards.map((c) => (
         <article key={c.id} className="flex flex-col overflow-hidden rounded-sm border border-border bg-card">
-          {c.image && <div className="relative h-28 overflow-hidden sm:h-32"><AdjustableImage src={c.image} alt={plainText(String(c.title ?? ""))} width={1536} height={864} fetchPriority="high" className="absolute inset-0 h-full w-full object-cover" /></div>}
-          <div className="flex flex-1 flex-col items-start p-3 sm:p-4">
+          {c.image && <AdjustableImage src={c.image} alt={plainText(String(c.title ?? ""))} width={1536} height={864} fetchPriority="high" className="aspect-[16/9] w-full object-cover" />}
+          <div className="flex flex-1 flex-col items-start p-5 lg:p-6">
             {c.eyebrow && <p className="eyebrow"><Formatted text={c.eyebrow} /></p>}
-            <h2 className="mt-1 text-lg font-semibold"><Formatted text={c.title} /></h2>
-            <p className="mb-3 mt-2 text-sm leading-snug text-muted-foreground"><Formatted text={c.text} /></p>
-            <Button asChild className="mt-auto min-h-11"><a href={c.href}><Formatted text={c.title} /><ArrowRight /></a></Button>
+            <h2 className="mt-3 text-xl font-semibold lg:text-2xl"><Formatted text={c.title} /></h2>
+            <p className="mb-7 mt-4 text-base leading-relaxed text-muted-foreground"><Formatted text={c.text} /></p>
+            <Button asChild className="mt-auto"><a href={c.href}><Formatted text={c.title} /><ArrowRight /></a></Button>
           </div>
         </article>
       ))}
