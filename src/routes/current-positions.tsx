@@ -120,9 +120,11 @@ function CurrentPositionsPage() {
     "mt-2 h-11 w-full min-w-0 rounded-md border border-input bg-background px-3 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
   return (
     <CareersLayout title="Open Positions">
-      <p className="max-w-5xl whitespace-pre-wrap text-base leading-relaxed text-muted-foreground">
-        {POSITIONS_INTRO}
-      </p>
+      {POSITIONS_INTRO.trim() && (
+        <p className="max-w-5xl whitespace-pre-wrap text-base leading-relaxed text-muted-foreground">
+          {POSITIONS_INTRO}
+        </p>
+      )}
       <section
         aria-label="Find your next opportunity"
         className="mt-7 rounded-lg border border-border bg-muted/30 p-5 sm:p-6"
