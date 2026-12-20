@@ -83,17 +83,13 @@ function Page() {
       </section>
       <div className="mt-6">
         <div className="mb-4"><a href="/contact" target="_blank" rel="noopener noreferrer" className="text-sm font-semibold text-brand-blue underline">View Contact Us page</a></div>
-    <HomeListEditor table="contact_offices" title="Office locations" itemName="Office" icon={MapPin} defaults={{ office_type: "Registered Office" }}
+    <HomeListEditor table="contact_offices" title="Office locations" itemName="Office" icon={MapPin}
       help="Add your Head Office and Mumbai, Dubai and Lucknow offices, or any additional location. Enter the real contact details, reorder with arrows and use Live to show or hide a card. A title and address are required to publish. Published offices appear on Contact Us and above Quick Access in the footer. The contact fields above are used only when no office is published."
       fields={[
         { key: "title", label: "Office title", plain: true, max: 160 },
-        { key: "city", label: "City / location", plain: true, max: 120 },
-        { key: "office_type", label: "Office type", options: [{ value: "Head Office", label: "Head Office" }, { value: "Registered Office", label: "Registered Office" }, { value: "Regional Office", label: "Regional Office" }, { value: "Overseas Office", label: "Overseas Office" }] },
         { key: "address", label: "Address", long: true, plain: true, max: 1500 },
-        { key: "phone", label: "Phone numbers (one per line)", long: true, plain: true, max: 300 },
-        { key: "email", label: "Email address", plain: true, max: 200 },
-        { key: "fax", label: "Fax (optional)", plain: true, max: 100 },
-        { key: "details", label: "Additional details (optional)", long: true, plain: true, max: 1000 },
+        { key: "phone", label: "Phone", plain: true, max: 300 },
+        { key: "email", label: "Email", plain: true, max: 200 },
       ]} />
       </div>
     </AdminShell>

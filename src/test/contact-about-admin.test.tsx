@@ -12,14 +12,14 @@ import "@/routes/admin.footer.contact";
 import { ADMIN_MODULES } from "@/lib/admin-modules";
 afterEach(cleanup);
 describe("Contact & About office management", () => {
-  it("provides all office fields in the existing Contact & About screen using the same records", () => {
+  it("provides the simplified office fields in the existing Contact & About screen using the same records", () => {
     const Page = state.page!;
     render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><Page /></QueryClientProvider>);
     expect(screen.getByRole("heading", { name: "Contact & About" })).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Office locations" })).toBeTruthy();
     const props = state.editor.mock.calls[0]?.[0];
     expect(props?.table).toBe("contact_offices");
-    expect(props?.fields.map((field: { key: string }) => field.key)).toEqual(["title", "city", "office_type", "address", "phone", "email", "fax", "details"]);
+    expect(props?.fields.map((field: { key: string }) => field.key)).toEqual(["title", "address", "phone", "email"]);
   });
   it("keeps Contact & About as the single office-management menu destination", () => {
     expect(ADMIN_MODULES.flatMap(module => module.children ?? []).some(item => item.to === "/admin/company/offices")).toBe(false);

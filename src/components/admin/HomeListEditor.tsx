@@ -162,6 +162,18 @@ function ItemDialog({ resolution, table, icon, itemName, fields, withImage, imag
     <AdminDialog icon={icon} wide title={row ? `Edit ${itemName.toLowerCase()}` : `Add ${itemName.toLowerCase()}`} onClose={onClose}
       footer={<><Button variant="outline" onClick={onClose}>Cancel</Button><Button onClick={save} disabled={saving} className="neu-btn-gradient border-0">{saving ? "Saving…" : row ? "Save changes" : `Add ${itemName.toLowerCase()}`}</Button></>}>
       <FormSection title="Details">
+        {table === "contact_offices" ? <>
+          {fields.filter((x) => x.key === "title" || x.key === "address").map((x) => <div key={x.key}>
+            <Label>{x.label}</Label>
+            {x.long ? <Textarea aria-label={x.label} rows={2} maxLength={x.max} value={f[x.key] ?? ""} onChange={(e) => setF({ ...f, [x.key]: e.target.value })} />
+              : <Input aria-label={x.label} maxLength={x.max} value={f[x.key] ?? ""} onChange={(e) => setF({ ...f, [x.key]: e.target.value })} />}
+          </div>)}
+          <div className="grid gap-4 sm:grid-cols-2">
+            {fields.filter((x) => x.key === "phone" || x.key === "email").map((x) => <div key={x.key}>
+              <Label>{x.label}</Label><Input aria-label={x.label} type={x.key === "email" ? "email" : "text"} maxLength={x.max} value={f[x.key] ?? ""} onChange={(e) => setF({ ...f, [x.key]: e.target.value })} />
+            </div>)}
+          </div>
+        </> : <>
         <div className="grid gap-4 sm:grid-cols-2">
           {fields.filter((x) => !x.long).map((x) => x.options ? (
             <div key={x.key}><Label>{x.label}</Label>
@@ -175,6 +187,7 @@ function ItemDialog({ resolution, table, icon, itemName, fields, withImage, imag
         {fields.filter((x) => x.long).map((x) => !x.plain ? <RichField key={x.key} long label={x.label} max={x.max ?? 800} value={f[x.key] ?? ""} onChange={(v) => setF({ ...f, [x.key]: v })} /> : (
           <div key={x.key}><Label>{x.label}</Label><Textarea aria-label={x.label} rows={3} maxLength={x.max ?? 800} placeholder={x.placeholder} value={f[x.key]} onChange={(e) => setF({ ...f, [x.key]: e.target.value })} /></div>
         ))}
+        </>}
         <label className="flex items-center gap-3 text-sm"><Switch checked={published} onCheckedChange={setPublished} /> Live on website</label>
       </FormSection>
       {withImage && (
