@@ -27,7 +27,7 @@ export const Route = createFileRoute("/current-positions")({
     ]);
   },
   pendingComponent: () => (
-    <CareersLayout title="Open Positions">
+    <CareersLayout title="Open Positions" compact>
       <p role="status" className="py-8 text-muted-foreground">
         Loading open positions…
       </p>
@@ -35,7 +35,7 @@ export const Route = createFileRoute("/current-positions")({
   ),
   errorComponent: PositionsError,
   notFoundComponent: () => (
-    <CareersLayout title="Open Positions">
+    <CareersLayout title="Open Positions" compact>
       <p>Positions page not found.</p>
     </CareersLayout>
   ),
@@ -45,7 +45,7 @@ export const Route = createFileRoute("/current-positions")({
 function PositionsError() {
   const router = useRouter();
   return (
-    <CareersLayout title="Open Positions">
+    <CareersLayout title="Open Positions" compact>
       <p role="alert" className="mb-4 text-muted-foreground">
         We couldn’t load open positions. Please try again.
       </p>
@@ -117,9 +117,9 @@ function CurrentPositionsPage() {
   };
   const hasFilters = !!(filters.q || filters.category || filters.business || filters.location);
   const selectClass =
-    "mt-2 h-11 w-full min-w-0 rounded-md border border-input bg-background px-3 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+    "mt-1 h-11 w-full min-w-0 rounded-md border border-input bg-background px-3 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
   return (
-    <CareersLayout title="Open Positions">
+    <CareersLayout title="Open Positions" compact>
       {POSITIONS_INTRO.trim() && (
         <p className="max-w-5xl whitespace-pre-wrap text-base leading-relaxed text-muted-foreground">
           {POSITIONS_INTRO}
@@ -127,10 +127,10 @@ function CurrentPositionsPage() {
       )}
       <section
         aria-label="Find your next opportunity"
-        className="mt-7 rounded-lg border border-border bg-muted/30 p-5 sm:p-6"
+        className="rounded-lg border border-border bg-muted/30 p-4"
       >
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-xl font-semibold text-brand-blue">Find your next opportunity</h2>
+          <h2 className="text-base font-semibold text-brand-blue">Find your next opportunity</h2>
           <Button
             variant="ghost"
             className="min-h-11 text-sm"
@@ -143,13 +143,13 @@ function CurrentPositionsPage() {
         </div>
         <fieldset
           disabled={!hydrated}
-          className="mt-4 grid min-w-0 gap-4 sm:grid-cols-2 lg:grid-cols-5"
+          className="mt-2 grid min-w-0 gap-3 sm:grid-cols-2 lg:grid-cols-5"
         >
           <div className="min-w-0 lg:col-span-2">
             <label htmlFor="job-search" className="text-sm font-medium">
               Search positions
             </label>
-            <div className="relative mt-2">
+            <div className="relative mt-1">
               <Search
                 aria-hidden="true"
                 className="pointer-events-none absolute left-3 top-3.5 size-4 text-muted-foreground"
@@ -218,7 +218,7 @@ function CurrentPositionsPage() {
         </fieldset>
       </section>
       {allTotal > 0 && (
-        <nav aria-label="Vacancy categories" className="mt-6 flex flex-wrap gap-2">
+        <nav aria-label="Vacancy categories" className="mt-3 flex flex-wrap gap-2">
           <Button
             className="min-h-11 max-w-full whitespace-normal"
             variant={!filters.category ? "default" : "outline"}
@@ -246,8 +246,8 @@ function CurrentPositionsPage() {
           ))}
         </nav>
       )}
-      <div className="mb-4 mt-7 flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-xl font-semibold">Available positions</h2>
+      <div className="mb-2 mt-3 flex flex-wrap items-center justify-between gap-3">
+        <h2 className="text-base font-semibold">Available positions</h2>
         <p role="status" aria-live="polite" className="text-sm text-muted-foreground">
           {hydrated && isFetching
             ? "Updating positions…"
@@ -257,28 +257,28 @@ function CurrentPositionsPage() {
       <div
         aria-label="Vacancy listings"
         aria-busy={hydrated && isFetching}
-        className="grid auto-rows-fr gap-5 md:grid-cols-2"
+        className="grid auto-rows-fr gap-4 md:grid-cols-2"
       >
         {vacancies.map((job) => (
           <article
             key={job.id}
             aria-label={job.title}
-            className="flex min-w-0 flex-col items-start rounded-lg border border-border bg-card p-6 transition-shadow hover:shadow-md lg:p-7"
+            className="flex min-w-0 flex-col items-start rounded-lg border border-border bg-card p-4 transition-shadow hover:shadow-md"
           >
             <div className="flex w-full items-start justify-between gap-3">
-              <BriefcaseBusiness className="size-6 shrink-0 text-brand-orange" aria-hidden="true" />
+              <BriefcaseBusiness className="size-5 shrink-0 text-brand-orange" aria-hidden="true" />
               <span className="min-w-0 rounded-sm bg-muted px-3 py-1 text-xs font-medium text-brand-blue">
                 {job.category}
               </span>
             </div>
-            <h3 className="mt-4 break-words text-xl font-semibold leading-snug text-brand-blue">
+            <h3 className="mt-2 break-words text-base font-semibold leading-snug text-brand-blue">
               {job.title}
             </h3>
-            <p className="mt-4 flex items-start gap-2 text-sm text-muted-foreground">
+            <p className="mt-2 flex items-start gap-2 text-sm text-muted-foreground">
               <MapPin aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
               {job.location || "Location not specified"}
             </p>
-            <dl className="mb-6 mt-5 grid w-full grid-cols-2 gap-4 break-words text-sm">
+            <dl className="mb-3 mt-3 grid w-full grid-cols-2 gap-3 break-words text-sm lg:grid-cols-[0.7fr_1fr_1.3fr]">
               <div>
                 <dt className="text-muted-foreground">Job Req ID</dt>
                 <dd className="mt-1 font-semibold">{job.id}</dd>
@@ -287,12 +287,12 @@ function CurrentPositionsPage() {
                 <dt className="text-muted-foreground">Posted Date</dt>
                 <dd className="mt-1">{job.publishedDate || "Not specified"}</dd>
               </div>
-              <div className="col-span-2">
+              <div className="col-span-2 lg:col-span-1">
                 <dt className="text-muted-foreground">Business Unit</dt>
                 <dd className="mt-1">{job.division || "Not specified"}</dd>
               </div>
             </dl>
-            <div className="mt-auto flex w-full flex-wrap gap-3 border-t border-border pt-5">
+            <div className="mt-auto flex w-full flex-wrap gap-3 border-t border-border pt-3">
               <Button variant="outline" className="min-h-11" onClick={() => setSelected(job)}>
                 View Details
                 <ArrowRight />
