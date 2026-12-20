@@ -58,4 +58,4 @@
 
 - [x] Add Careers badge upload/edit/publish controls and split landing page; desktop/tablet/mobile display verified with temporary content removed, 20 badge/upload/file-privacy tests pass, preview build OK and independent review clean. Production requires SQL 45 before frontend rebuild/redeployment; signed-in Admin persistence not exercised.
 
-- [ ] Add admin-managed Contact Us offices, verify publication and contact links, and ship self-hosted upgrade. Real office addresses await the client.
+- [x] Add admin-managed Contact Us offices; temporary-staff creation/editing/reordering/deletion and anonymous publication/hiding verified, desktop/tablet/phone layouts pass, five validation/contact tests pass and build OK. Test records removed. Production requires SQL 46 before frontend rebuild/deployment; client enters real details through Admin → Company → Office Contacts.

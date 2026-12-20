@@ -165,7 +165,7 @@ function ItemDialog({ resolution, table, icon, itemName, fields, withImage, imag
         <div className="grid gap-4 sm:grid-cols-2">
           {fields.filter((x) => !x.long).map((x) => x.options ? (
             <div key={x.key}><Label>{x.label}</Label>
-              <select className="mt-1 h-10 w-full rounded-md border border-input bg-background px-3 text-sm" value={f[x.key]} onChange={(e) => setF({ ...f, [x.key]: e.target.value })}>
+              <select aria-label={x.label} className="mt-1 h-10 w-full rounded-md border border-input bg-background px-3 text-sm" value={f[x.key]} onChange={(e) => setF({ ...f, [x.key]: e.target.value })}>
                 {x.options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
               </select></div>
           ) : !x.plain ? <div key={x.key} className="sm:col-span-2"><RichField label={x.label} max={x.max ?? 200} value={f[x.key] ?? ""} onChange={(v) => setF({ ...f, [x.key]: v })} /></div> : (
