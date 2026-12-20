@@ -25,33 +25,74 @@ export function HistoryMilestones({ items }: { items?: { year: string; text: str
   const MILESTONES = items?.length ? items : DEFAULT_MILESTONES;
   const [index, setActive] = useState(0);
   const [reducedMotion, setReducedMotion] = useState(false);
+  const [motionReady, setMotionReady] = useState(false);
   const total = MILESTONES.length;
   const active = Math.min(index, total - 1);
   const railRef = useRef<HTMLDivElement>(null);
+  const frameRef = useRef<number | null>(null);
+  const velocityRef = useRef(0);
+  const targetVelocityRef = useRef(0);
+  const timestampRef = useRef<number | null>(null);
   const touchX = useRef<number | null>(null);
   const current = MILESTONES[active] ?? DEFAULT_MILESTONES[0];
-  const marquee = !reducedMotion && total > 1;
+
+  const stopScrolling = () => {
+    if (frameRef.current !== null) cancelAnimationFrame(frameRef.current);
+    frameRef.current = null;
+    timestampRef.current = null;
+    velocityRef.current = 0;
+    targetVelocityRef.current = 0;
+  };
+
+  const animateScroll = (timestamp: number) => {
+    const rail = railRef.current;
+    if (!rail) { stopScrolling(); return; }
+    const elapsed = Math.min(32, timestamp - (timestampRef.current ?? timestamp));
+    timestampRef.current = timestamp;
+    velocityRef.current += (targetVelocityRef.current - velocityRef.current) * (1 - Math.exp(-elapsed / 80));
+    rail.scrollLeft += velocityRef.current * elapsed / 1000;
+    if (targetVelocityRef.current === 0 && Math.abs(velocityRef.current) < 1) {
+      stopScrolling();
+      return;
+    }
+    frameRef.current = requestAnimationFrame(animateScroll);
+  };
+
+  const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== "mouse" || e.buttons !== 0 || reducedMotion || total < 2) return;
+    const bounds = e.currentTarget.getBoundingClientRect();
+    const position = Math.max(-1, Math.min(1, ((e.clientX - bounds.left) / bounds.width - 0.5) * 2));
+    // A quiet central zone lets visitors settle over a year before selecting it.
+    targetVelocityRef.current = Math.abs(position) < 0.2 ? 0 : Math.sign(position) * (Math.abs(position) - 0.2) / 0.8 * 320;
+    if (frameRef.current === null && targetVelocityRef.current !== 0) {
+      frameRef.current = requestAnimationFrame(animateScroll);
+    }
+  };
 
   const go = (i: number) => setActive(Math.max(0, Math.min(total - 1, i)));
 
   useEffect(() => {
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
     setReducedMotion(media.matches);
+    setMotionReady(true);
     const onChange = () => setReducedMotion(media.matches);
     media.addEventListener("change", onChange);
     return () => media.removeEventListener("change", onChange);
   }, []);
 
   useEffect(() => {
-    // Only the static (reduced-motion) rail scrolls to the active year; the
-    // marquee glides on its own.
-    if (marquee) return;
+    stopScrolling();
+    return stopScrolling;
+  }, [reducedMotion, total]);
+
+  useEffect(() => {
     const rail = railRef.current;
     const btn = rail?.querySelector<HTMLElement>(`[data-index="${active}"]`);
     if (rail && btn) rail.scrollTo({ left: btn.offsetLeft - rail.clientWidth / 2 + btn.clientWidth / 2, behavior: "auto" });
-  }, [active, marquee]);
+  }, [active]);
 
   const onKey = (e: React.KeyboardEvent) => {
+    stopScrolling();
     if (e.key === "ArrowRight") { e.preventDefault(); go(active + 1); }
     if (e.key === "ArrowLeft") { e.preventDefault(); go(active - 1); }
     if (e.key === "Home") { e.preventDefault(); go(0); }
@@ -87,27 +128,34 @@ export function HistoryMilestones({ items }: { items?: { year: string; text: str
           <div
             ref={railRef}
             data-testid="milestone-rail"
-            className={marquee ? "ms-marquee overflow-hidden pb-3" : "overflow-x-auto pb-3 [scrollbar-width:thin]"}
+            data-motion-ready={motionReady}
+            aria-describedby="milestone-rail-help"
+            onPointerMove={onPointerMove}
+            onPointerLeave={stopScrolling}
+            onPointerDown={stopScrolling}
+            onPointerCancel={stopScrolling}
+            onFocusCapture={stopScrolling}
+            className="relative overflow-x-auto pb-3 [scrollbar-width:thin]"
           >
             <div
               role="tablist"
               aria-label="Milestone years"
               onKeyDown={onKey}
-              className={marquee ? "ms-marquee-track flex w-max" : "flex w-max"}
-              style={marquee ? { animationDuration: `${total * 3}s` } : undefined}
+              className="flex w-max"
             >
-              {(marquee ? [0, 1] : [0]).flatMap((copy) =>
-                MILESTONES.map((m, i) => {
+              {MILESTONES.map((m, i) => {
                   const isActive = i === active;
-                  const clone = copy === 1;
                   return (
                     <Button
                       variant="ghost"
-                      key={`${copy}-${m.year}-${i}`}
-                      {...(clone ? { "aria-hidden": true, tabIndex: -1 } : { "data-index": i, role: "tab", id: `ms-tab-${i}`, "aria-selected": isActive, "aria-controls": "ms-panel", tabIndex: isActive ? 0 : -1 })}
-                      onPointerEnter={(e) => { if (e.pointerType === "mouse" && i !== active) go(i); }}
-                      onFocus={() => i !== active && go(i)}
-                      onClick={() => go(i)}
+                      key={`${m.year}-${i}`}
+                      data-index={i}
+                      role="tab"
+                      id={`ms-tab-${i}`}
+                      aria-selected={isActive}
+                      aria-controls="ms-panel"
+                      tabIndex={isActive ? 0 : -1}
+                      onClick={() => { stopScrolling(); go(i); }}
                       className={`group relative mr-2 block h-auto min-w-[5.5rem] shrink-0 rounded-sm border px-4 py-3 text-left transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-surface ${
                         isActive
                           ? "border-transparent bg-ink text-ink-foreground shadow-[var(--shadow-card)]"
@@ -123,10 +171,12 @@ export function HistoryMilestones({ items }: { items?: { year: string; text: str
                       <span className={`absolute inset-x-0 bottom-0 h-[3px] rounded-b-sm transition-all ${isActive ? "bg-brand-orange" : "bg-transparent"}`} />
                     </Button>
                   );
-                }),
-              )}
+                })}
             </div>
           </div>
+          <p id="milestone-rail-help" className="mt-2 text-xs text-muted-foreground">
+            Move your cursor left or right to browse. Click a year to select it. On touch screens, swipe the years.
+          </p>
           <div className="mt-2 h-[3px] w-full overflow-hidden rounded-full bg-border" aria-hidden="true">
             <div
               className="h-full bg-gradient-to-r from-brand-orange via-brand-green to-brand-blue transition-[width] duration-500 ease-out"
