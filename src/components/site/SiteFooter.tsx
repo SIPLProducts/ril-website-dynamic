@@ -4,7 +4,8 @@ import { SUSTAINABILITY_FOOTER_LINKS } from "@/lib/footer-sustainability";
 import { AdjustableImage } from "@/components/site/AdjustableImage";
 import { Formatted } from "@/components/site/Formatted";
 import { ExternalLink, Mail, MapPin, Phone } from "lucide-react";
-import { Link } from "@tanstack/react-router";
+import { Link, useLocation } from "@tanstack/react-router";
+import { opensSectionTab } from "./SectionHeader";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useRef } from "react";
 import { footerQuery } from "@/lib/footer.functions";
@@ -79,6 +80,7 @@ const FALLBACK_COMPANIES = [
 ] as const;
 
 export function SiteFooter({ sustainabilityOnly = false }: { sustainabilityOnly?: boolean }) {
+  const location = useLocation();
   const siteSettings = useSiteSettings();
   const imageDisplays = siteSettings.imageDisplays;
   const { data } = useQuery(footerQuery());
@@ -150,7 +152,7 @@ export function SiteFooter({ sustainabilityOnly = false }: { sustainabilityOnly?
                     <li key={l.label}>
                       <a
                         href={l.href}
-                        {...(l.newTab ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                        {...(l.newTab || opensSectionTab(location.pathname, l.href) ? { target: "_blank", rel: "noopener noreferrer" } : {})}
                         onClick={l.href === "/#csr" ? () => {
                           if (window.location.pathname === "/" && window.location.hash === "#csr") {
                             window.dispatchEvent(new Event("ramky:open-csr"));

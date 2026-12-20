@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "@tanstack/react-router";
 import { HeaderDropdown } from "./HeaderDropdown";
+import { SectionHeader, sectionForPath } from "./SectionHeader";
 import { Button } from "@/components/ui/button";
 import { ChevronDown, Menu, X } from "lucide-react";
 import logoAsset from "@/assets/ramky-logo-transparent.png.asset.json";
@@ -45,6 +46,9 @@ export function SiteHeader() {
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
+
+  const section = sectionForPath(location.pathname);
+  if (section) return <SectionHeader section={section} />;
 
   return (
     <header
@@ -165,6 +169,7 @@ export function SiteHeader() {
             link={
               <Link
                 to="/sustainability"
+                target="_blank" rel="noopener noreferrer"
                 className="inline-flex items-center gap-1 font-display text-[0.82rem] font-semibold uppercase tracking-[0.09em] text-foreground/75 transition-colors hover:text-brand-blue"
               >
                 Sustainability
@@ -175,6 +180,7 @@ export function SiteHeader() {
               <Link
                 key={section.slug}
                 to="/esg/$slug"
+                target="_blank" rel="noopener noreferrer"
                 params={{ slug: section.slug }}
                 className="block py-2 text-sm text-muted-foreground transition-colors hover:text-brand-orange"
               >
@@ -192,6 +198,7 @@ export function SiteHeader() {
             link={
               <a
                 href="/investors"
+                target="_blank" rel="noopener noreferrer"
                 className="inline-flex items-center gap-1 font-display text-[0.82rem] font-semibold uppercase tracking-[0.09em] text-foreground/75 transition-colors hover:text-brand-blue"
               >
                 Investors
@@ -209,6 +216,7 @@ export function SiteHeader() {
                       <a
                         key={link.slug}
                         href={investorHref(group.slug, link.slug)}
+                        target="_blank" rel="noopener noreferrer"
                         className="block text-xs leading-snug text-muted-foreground transition-colors hover:text-brand-orange"
                       >
                         {link.label}
@@ -336,6 +344,7 @@ export function SiteHeader() {
           <div style={o("sustainability")} className="border-b border-border bg-surface px-4 py-2">
             <Link
               to="/sustainability"
+              target="_blank" rel="noopener noreferrer"
               onClick={() => setOpen(false)}
               className="block py-2 font-display text-sm font-semibold uppercase tracking-[0.08em] text-foreground/80"
             >
@@ -345,6 +354,7 @@ export function SiteHeader() {
               <Link
                 key={section.slug}
                 to="/esg/$slug"
+                target="_blank" rel="noopener noreferrer"
                 params={{ slug: section.slug }}
                 onClick={() => setOpen(false)}
                 className="block py-2 text-sm text-muted-foreground"
@@ -378,19 +388,21 @@ export function SiteHeader() {
                   Senior Management
                 </a>
               </div>
+              <div style={o("investors")} className="flex items-center justify-between border-b border-border">
+              <a href="/investors" target="_blank" rel="noopener noreferrer" onClick={() => setOpen(false)} className="flex min-h-11 items-center font-display text-sm font-semibold uppercase tracking-[0.08em] text-foreground/80">Investors</a>
               <Button
                 variant="ghost"
                 type="button"
-                style={o("investors")}
+                aria-label="Investors submenu"
                 onClick={() => setInvestorsOpen((value) => !value)}
                 aria-expanded={investorsOpen}
-                className="flex w-full items-center justify-between border-b border-border py-3 font-display text-sm font-semibold uppercase tracking-[0.08em] text-foreground/80"
+                className="h-11 w-11 shrink-0"
               >
-                Investors
                 <ChevronDown
                   className={`size-4 transition-transform ${investorsOpen ? "rotate-180" : ""}`}
                 />
               </Button>
+              </div>
               {investorsOpen && (
                 <div style={o("investors")} className="border-b border-border bg-surface px-4 py-4">
                   {INVESTOR_LINKS.map((group) => (
@@ -403,6 +415,7 @@ export function SiteHeader() {
                           <a
                             key={link.slug}
                             href={investorHref(group.slug, link.slug)}
+                            target="_blank" rel="noopener noreferrer"
                             onClick={() => setOpen(false)}
                             className="text-sm text-muted-foreground"
                           >
