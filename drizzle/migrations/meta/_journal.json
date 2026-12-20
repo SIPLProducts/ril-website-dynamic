@@ -267,6 +267,13 @@
       "when": 1796830998614,
       "tag": "0037_footer_company_history_strength",
       "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "7",
+      "when": 1797767920644,
+      "tag": "0038_career_vacancy_categories_search",
+      "breakpoints": true
     }
   ]
 }

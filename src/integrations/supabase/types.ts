@@ -359,6 +359,7 @@ export type Database = {
       }
       career_vacancies: {
         Row: {
+          category: string | null
           created_at: string
           deadline: string
           description: string
@@ -380,6 +381,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          category?: string | null
           created_at?: string
           deadline?: string
           description?: string
@@ -400,6 +402,7 @@ export type Database = {
           vacancies?: number | null
         }
         Update: {
+          category?: string | null
           created_at?: string
           deadline?: string
           description?: string
@@ -1729,6 +1732,16 @@ export type Database = {
       }
       is_staff: { Args: { _user_id: string }; Returns: boolean }
       is_super_admin: { Args: { _user_id: string }; Returns: boolean }
+      search_career_vacancies: {
+        Args: {
+          business_unit?: string
+          job_category?: string
+          job_location?: string
+          requested_page?: number
+          search_text?: string
+        }
+        Returns: Json
+      }
     }
     Enums: {
       app_role: "admin" | "super_admin"
