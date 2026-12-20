@@ -77,7 +77,7 @@ function VacancySearchInput({
       id="job-search"
       type="search"
       placeholder="Job title or requisition ID"
-      className="h-11 bg-background pl-10"
+      className="h-11 bg-background pl-10 lg:h-9"
       value={draft}
       onChange={(event) => {
         const value = event.target.value;
@@ -117,7 +117,7 @@ function CurrentPositionsPage() {
   };
   const hasFilters = !!(filters.q || filters.category || filters.business || filters.location);
   const selectClass =
-    "mt-1 h-11 w-full min-w-0 rounded-md border border-input bg-background px-3 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+    "mt-1 h-11 w-full min-w-0 lg:h-9 rounded-md border border-input bg-background px-3 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
   return (
     <CareersLayout title="Open Positions" compact>
       {POSITIONS_INTRO.trim() && (
@@ -127,13 +127,13 @@ function CurrentPositionsPage() {
       )}
       <section
         aria-label="Find your next opportunity"
-        className="rounded-lg border border-border bg-muted/30 p-4"
+        className="rounded-lg border border-border bg-muted/30 px-4 py-3"
       >
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-base font-semibold text-brand-blue">Find your next opportunity</h2>
+          <h2 className="text-sm font-semibold text-brand-blue">Find your next opportunity</h2>
           <Button
             variant="ghost"
-            className="min-h-11 text-sm"
+            className="min-h-11 text-sm lg:h-8 lg:min-h-0 lg:text-xs"
             disabled={!hasFilters}
             onClick={clear}
           >
@@ -143,7 +143,7 @@ function CurrentPositionsPage() {
         </div>
         <fieldset
           disabled={!hydrated}
-          className="mt-2 grid min-w-0 gap-3 sm:grid-cols-2 lg:grid-cols-5"
+          className="mt-1 grid min-w-0 gap-3 sm:grid-cols-2 lg:grid-cols-5"
         >
           <div className="min-w-0 lg:col-span-2">
             <label htmlFor="job-search" className="text-sm font-medium">
@@ -152,7 +152,7 @@ function CurrentPositionsPage() {
             <div className="relative mt-1">
               <Search
                 aria-hidden="true"
-                className="pointer-events-none absolute left-3 top-3.5 size-4 text-muted-foreground"
+                className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
               />
               <VacancySearchInput
                 key={searchReset}
@@ -218,9 +218,9 @@ function CurrentPositionsPage() {
         </fieldset>
       </section>
       {allTotal > 0 && (
-        <nav aria-label="Vacancy categories" className="mt-3 flex flex-wrap gap-2">
+        <nav aria-label="Vacancy categories" className="mt-2 flex flex-wrap gap-2">
           <Button
-            className="min-h-11 max-w-full whitespace-normal"
+            className="min-h-11 max-w-full whitespace-normal lg:h-8 lg:min-h-0 lg:px-3 lg:text-xs"
             variant={!filters.category ? "default" : "outline"}
             aria-pressed={!filters.category}
             onClick={() => update({ category: "" })}
@@ -233,7 +233,7 @@ function CurrentPositionsPage() {
           {categories.map((option) => (
             <Button
               key={option.value}
-              className="min-h-11 max-w-full whitespace-normal text-left"
+              className="min-h-11 max-w-full whitespace-normal text-left lg:h-8 lg:min-h-0 lg:px-3 lg:text-xs"
               variant={filters.category === option.value ? "default" : "outline"}
               aria-pressed={filters.category === option.value}
               onClick={() => update({ category: option.value })}
@@ -246,7 +246,7 @@ function CurrentPositionsPage() {
           ))}
         </nav>
       )}
-      <div className="mb-2 mt-3 flex flex-wrap items-center justify-between gap-3">
+      <div className="mb-2 mt-2 flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-base font-semibold">Available positions</h2>
         <p role="status" aria-live="polite" className="text-sm text-muted-foreground">
           {hydrated && isFetching
@@ -263,7 +263,7 @@ function CurrentPositionsPage() {
           <article
             key={job.id}
             aria-label={job.title}
-            className="flex min-w-0 flex-col items-start rounded-lg border border-border bg-card p-4 transition-shadow hover:shadow-md"
+            className="flex min-w-0 flex-col items-start rounded-lg border border-border bg-card p-4 transition-shadow lg:px-4 lg:py-3 hover:shadow-md"
           >
             <div className="flex w-full items-start justify-between gap-3">
               <BriefcaseBusiness className="size-5 shrink-0 text-brand-orange" aria-hidden="true" />
@@ -274,14 +274,14 @@ function CurrentPositionsPage() {
             <h3 className="mt-2 break-words text-base font-semibold leading-snug text-brand-blue">
               {job.title}
             </h3>
-            <p className="mt-2 flex items-start gap-2 text-sm text-muted-foreground">
+            <p className="mt-1 flex items-start gap-2 text-sm text-muted-foreground">
               <MapPin aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
               {job.location || "Location not specified"}
             </p>
-            <dl className="mb-3 mt-3 grid w-full grid-cols-2 gap-3 break-words text-sm lg:grid-cols-[0.7fr_1fr_1.3fr]">
+            <dl className="mb-3 mt-2 grid w-full grid-cols-2 gap-3 break-words text-sm lg:grid-cols-[0.7fr_1fr_1.3fr]">
               <div>
                 <dt className="text-muted-foreground">Job Req ID</dt>
-                <dd className="mt-1 font-semibold">{job.id}</dd>
+                <dd className="mt-0.5 font-semibold">{job.id}</dd>
               </div>
               <div>
                 <dt className="text-muted-foreground">Posted Date</dt>
@@ -293,12 +293,12 @@ function CurrentPositionsPage() {
               </div>
             </dl>
             <div className="mt-auto flex w-full flex-wrap gap-3 border-t border-border pt-3">
-              <Button variant="outline" className="min-h-11" onClick={() => setSelected(job)}>
+              <Button variant="outline" className="min-h-11 lg:h-9 lg:min-h-0" onClick={() => setSelected(job)}>
                 View Details
                 <ArrowRight />
               </Button>
               <Button
-                className="min-h-11"
+                className="min-h-11 lg:h-9 lg:min-h-0"
                 onClick={() => setApplication({ title: job.title, id: job.id })}
               >
                 Apply Now
