@@ -51,7 +51,7 @@ const SITE_PAGES: { label: string; href: string }[] = [
   { label: "Strength & Strategies", href: "/about/strength-strategies" },
   { label: "Senior Management", href: "/senior-management" },
   { label: "Life at Ramky", href: "/life-at-ramky" },
-  { label: "Current Positions", href: "/current-positions" },
+  { label: "Open Positions", href: "/current-positions" },
   { label: "Investors — Financial Results", href: "/investors?cat=financials" },
   { label: "Investors — Corporate Governance", href: "/investors?cat=corporate-governance" },
   { label: "Investors — Shareholders Information", href: "/investors?cat=shareholders-information" },

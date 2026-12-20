@@ -16,6 +16,15 @@ import { Textarea } from "@/components/ui/textarea";
 
 export const Route = createFileRoute("/admin/careers/positions")({
   ssr: false,
+  head: () => ({ meta: [
+    { title: "Open Positions | Ramky Admin" },
+    { name: "description", content: "Manage open positions and recruitment flyers for Ramky Infrastructure." },
+    { property: "og:title", content: "Open Positions | Ramky Admin" },
+    { property: "og:description", content: "Manage open positions and recruitment flyers for Ramky Infrastructure." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+    { name: "robots", content: "noindex" },
+  ] }),
   beforeLoad: async () => {
     const staff = await getStaff();
     if (!staff) throw redirect({ to: "/admin/login" });
@@ -34,7 +43,7 @@ type Flyer = { id: string; title: string; image_url: string | null; url: string;
 function Page() {
   const { staff } = Route.useRouteContext();
   return (
-    <AdminShell staff={staff} active={{ kind: "module", module: "careers", section: "positions" }} crumbs={["Careers", "Current Positions"]}>
+    <AdminShell staff={staff} active={{ kind: "module", module: "careers", section: "positions" }} crumbs={["Careers", "Open Positions"]}>
       <div className="space-y-6">
         <IntroEditor />
         <CareersList<Vacancy> table="career_vacancies" heading="Vacancies" hint="Live = Open on the website" addLabel="Add vacancy"
@@ -78,7 +87,7 @@ function IntroEditor() {
   return (
     <section className="rounded-xl border border-border bg-card p-6 shadow-sm">
       <div className="mb-4 flex items-center justify-between gap-3">
-        <div><h2 className="font-display text-xl font-bold">Page intro</h2><p className="text-sm text-muted-foreground">Text at the top of the Current Positions page.</p></div>
+        <div><h2 className="font-display text-xl font-bold">Page intro</h2><p className="text-sm text-muted-foreground">Text at the top of the Open Positions page.</p></div>
         <Button onClick={save} disabled={saving} className="neu-btn-gradient border-0"><Save className="size-4" /> {saving ? "Saving…" : "Save"}</Button>
       </div>
       <Textarea rows={4} value={intro} onChange={(e) => setIntro(e.target.value)} />
@@ -118,7 +127,7 @@ function VacancyDialog({ row, nextOrder, onClose, onSaved }: { row: Vacancy | nu
     onSaved();
   }
   return (
-    <AdminDialog icon={Briefcase} xwide title={row ? "Edit vacancy" : "Add vacancy"} subtitle="Shown on the Current Positions page" onClose={onClose}
+    <AdminDialog icon={Briefcase} xwide title={row ? "Edit vacancy" : "Add vacancy"} subtitle="Shown on the Open Positions page" onClose={onClose}
       footer={<><Button variant="outline" onClick={onClose}>Cancel</Button><Button onClick={save} disabled={saving} className="neu-btn-gradient border-0">{saving ? "Saving…" : row ? "Save changes" : "Add vacancy"}</Button></>}>
       <FormSection title="Basics">
         <div className="grid gap-4 sm:grid-cols-3">
@@ -163,7 +172,7 @@ function FlyerDialog({ row, nextOrder, onClose, onSaved }: { row: Flyer | null; 
     } catch (e) { toast.error((e as Error).message); } finally { setSaving(false); }
   }
   return (
-    <AdminDialog icon={Briefcase} wide title={row ? "Edit flyer" : "Add flyer"} subtitle="Recruitment flyer on the Current Positions page" onClose={onClose}
+    <AdminDialog icon={Briefcase} wide title={row ? "Edit flyer" : "Add flyer"} subtitle="Recruitment flyer on the Open Positions page" onClose={onClose}
       footer={<><Button variant="outline" onClick={onClose}>Cancel</Button><Button onClick={save} disabled={saving} className="neu-btn-gradient border-0">{saving ? "Saving…" : row ? "Save changes" : "Add flyer"}</Button></>}>
       <FormSection title="Details">
         <div className="grid gap-4 sm:grid-cols-2">

@@ -20,7 +20,7 @@ export const VISIBILITY_PAGES: VisibilityPage[] = [
   { key: "company/media", module: "Company", label: "Media", paths: ["/media"] },
   { key: "careers/landing", module: "Careers", label: "Careers Page", paths: ["/careers"] },
   { key: "careers/life", module: "Careers", label: "Life at Ramky", paths: ["/life-at-ramky"] },
-  { key: "careers/positions", module: "Careers", label: "Current Positions", paths: ["/current-positions"] },
+  { key: "careers/positions", module: "Careers", label: "Open Positions", paths: ["/current-positions"] },
   ...IR_SECTIONS.map((s) => {
     const [cat, sub] = s.key.split("/");
     return { key: `ir/${s.key}`, module: "Investors", label: `${s.categoryLabel} – ${s.label}`, paths: [`/investors?cat=${cat}&sub=${sub}`] };

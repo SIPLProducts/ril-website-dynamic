@@ -14,7 +14,7 @@ export function CareersLayout({ title, children, landing = false }: { title: str
         <h1 className={landing ? "sr-only" : "mt-4 text-3xl font-bold leading-tight sm:text-4xl lg:text-5xl"}>{title}</h1>
         <nav aria-label="Careers navigation" className="mb-10 mt-7 flex flex-wrap gap-x-7 gap-y-3 border-b border-border pb-4 font-display text-sm">
           <Link to="/life-at-ramky" activeProps={{ className: "font-semibold text-brand-blue" }} inactiveProps={{ className: "text-muted-foreground" }}>Life at Ramky</Link>
-          <Link to="/current-positions" activeProps={{ className: "font-semibold text-brand-blue" }} inactiveProps={{ className: "text-muted-foreground" }}>Current Positions</Link>
+          <Link to="/current-positions" activeProps={{ className: "font-semibold text-brand-blue" }} inactiveProps={{ className: "text-muted-foreground" }}>Open Positions</Link>
         </nav>
         {children}
       </div>

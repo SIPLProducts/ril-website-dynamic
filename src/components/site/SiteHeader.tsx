@@ -247,7 +247,7 @@ export function SiteHeader() {
               to="/current-positions"
               className="block py-2 text-sm text-muted-foreground transition-colors hover:text-brand-orange"
             >
-              Current Positions
+              Open Positions
             </Link>
           </HeaderDropdown>
           <a
@@ -435,7 +435,7 @@ export function SiteHeader() {
                   onClick={() => setOpen(false)}
                   className="block py-2 text-sm text-muted-foreground"
                 >
-                  Current Positions
+                  Open Positions
                 </Link>
               </div>
               <a

@@ -15,7 +15,15 @@ import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/admin/careers/applications")({
   ssr: false,
-  head: () => ({ meta: [{ title: "Applications — Ramky Admin" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [
+    { title: "Applications — Ramky Admin" },
+    { name: "description", content: "Review applications for Ramky Infrastructure open positions." },
+    { property: "og:title", content: "Applications — Ramky Admin" },
+    { property: "og:description", content: "Review applications for Ramky Infrastructure open positions." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+    { name: "robots", content: "noindex" },
+  ] }),
   beforeLoad: async () => {
     const staff = await getStaff();
     if (!staff) throw redirect({ to: "/admin/login" });
@@ -82,7 +90,7 @@ function Page() {
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border p-5">
           <div>
             <h2 className="font-display text-xl font-bold">Job applications</h2>
-            <p className="text-sm text-muted-foreground">{rows.length} received · submitted from Apply Now on the Current Positions page, and emailed to the address set in Email Configuration</p>
+            <p className="text-sm text-muted-foreground">{rows.length} received · submitted from Apply Now on the Open Positions page, and emailed to the address set in Email Configuration</p>
           </div>
           <select className="rounded-md border border-input bg-background px-3 py-2 text-sm" value={filter} onChange={(e) => setFilter(e.target.value)}>
             <option value="all">All statuses</option>{STATUSES.map((s) => <option key={s} value={s}>{label(s)}</option>)}

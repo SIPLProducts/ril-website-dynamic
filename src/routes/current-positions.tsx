@@ -11,7 +11,7 @@ import { careersHead, type Vacancy } from "@/lib/careers";
 import { careersQuery } from "@/lib/site-content.functions";
 
 export const Route = createFileRoute("/current-positions")({
-  head: () => careersHead("Current Positions", "Explore current recruitment opportunities and apply to Ramky Infrastructure Limited."),
+  head: () => careersHead("Open Positions", "Explore current recruitment opportunities and apply to Ramky Infrastructure Limited."),
   loader: ({ context }) => context.queryClient.ensureQueryData(careersQuery()),
   component: CurrentPositionsPage,
 });
@@ -20,7 +20,7 @@ function CurrentPositionsPage() {
   const [selected, setSelected] = useState<Vacancy | null>(null);
   const [application, setApplication] = useState<{ title: string; id: string } | null>(null);
   const { vacancies, flyers, positionsIntro: POSITIONS_INTRO } = useSuspenseQuery(careersQuery()).data;
-  return <CareersLayout title="Current Positions">
+  return <CareersLayout title="Open Positions">
     <p className="max-w-5xl whitespace-pre-wrap text-base leading-relaxed text-muted-foreground">{POSITIONS_INTRO}</p>
     <div className="mt-10 grid gap-5 md:grid-cols-2">
       {vacancies.map((job) => <article key={job.id} className="flex flex-col items-start rounded-sm border border-border bg-card p-6 lg:p-8">

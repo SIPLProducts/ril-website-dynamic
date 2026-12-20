@@ -15,12 +15,12 @@ const projectImage = projectImageAsset.url;
 
 const DEFAULT_CARDS = [
   { id: "life", eyebrow: "People & Culture", title: "Life at Ramky", text: "At Ramky, we build more than infrastructure. We build capabilities, careers and a culture of continuous learning.", href: "/life-at-ramky", image: cultureImage },
-  { id: "positions", eyebrow: "Career Opportunities", title: "Current Positions", text: "Kick start your career with Ramky Team and explore limitless opportunities.", href: "/current-positions", image: projectImage },
+  { id: "positions", eyebrow: "Career Opportunities", title: "Open Positions", text: "Kick start your career with Ramky Team and explore limitless opportunities.", href: "/current-positions", image: projectImage },
 ];
 
 export const Route = createFileRoute("/careers")({
   loader: ({ context }) => context.queryClient.ensureQueryData(pageListQuery("careers_landing_cards")).catch(() => null),
-  head: () => careersHead("People & Careers", "Explore Life at Ramky and Current Positions at Ramky Infrastructure Limited."),
+  head: () => careersHead("People & Careers", "Explore Life at Ramky and Open Positions at Ramky Infrastructure Limited."),
   component: CareersPage,
 });
 

@@ -40,7 +40,7 @@ const FALLBACK_COLUMNS: { title: string; links: { label: string; href: string }[
     title: "People & Careers",
     links: [
       { label: "Life at Ramky", href: "/life-at-ramky" },
-      { label: "Current Positions", href: "/current-positions" },
+      { label: "Open Positions", href: "/current-positions" },
     ],
   },
   {
