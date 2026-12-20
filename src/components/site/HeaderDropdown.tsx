@@ -47,7 +47,7 @@ export function HeaderDropdown({
     <div
       ref={ref}
       style={style}
-      className={mega ? "static" : "relative"}
+      className="static"
       onPointerEnter={(event) => {
         if (event.pointerType === "mouse") onChange(id);
       }}
@@ -75,25 +75,22 @@ export function HeaderDropdown({
           <ChevronDown className={`size-3.5 transition-transform ${open ? "rotate-180" : ""}`} />
         </Button>
       </div>
-      {mega && open && <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-5" />}
+      {open && <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-5" />}
       <div
         id={`header-${id}-panel`}
         hidden={!open}
-        className={
-          mega
-            ? "absolute inset-x-0 top-full w-full"
-            : `absolute ${id === "careers" ? "right-0" : "left-0"} top-full min-w-60 pt-5`
-        }
+        className="absolute inset-x-0 top-full w-full"
       >
         <div
-          className={mega
-            ? "max-h-[calc(100dvh-110px)] overflow-y-auto border-y border-border bg-background shadow-xl"
-            : "max-h-[calc(100dvh-110px)] overflow-y-auto rounded-sm border border-border bg-background p-4 shadow-xl"}
+          className="max-h-[calc(100dvh-110px)] overflow-y-auto border-y border-border bg-background shadow-xl"
           onClick={(event) => {
             if (event.target instanceof Element && event.target.closest("a")) onChange(null);
           }}
         >
-          {mega ? <div className="mx-auto max-w-[1400px] px-5 py-6 xl:px-10">{children}</div> : children}
+          <div className="mx-auto max-w-[1400px] px-5 py-6 xl:px-10">
+            {!mega && <p className="mb-4 border-b border-border pb-3 font-display text-lg font-semibold text-brand-blue">{label}</p>}
+            {mega ? children : <div className="grid grid-cols-3 gap-x-10 gap-y-2 xl:grid-cols-4">{children}</div>}
+          </div>
         </div>
       </div>
     </div>
