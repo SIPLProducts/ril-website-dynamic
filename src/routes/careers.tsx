@@ -41,7 +41,7 @@ function CareersPage() {
     <div className="grid min-w-0 items-stretch gap-5 md:grid-cols-2">
       {cards.map((c) => (
         <article key={c.id} className="card-lift flex flex-col overflow-hidden rounded-sm border border-border bg-card">
-          {c.image && <AdjustableImage src={c.image} alt={plainText(String(c.title ?? ""))} width={1536} height={864} className="h-40 w-full object-cover sm:h-44" />}
+          {c.image && <AdjustableImage src={c.image} alt={plainText(String(c.title ?? ""))} width={1536} height={864} fetchPriority="high" className="aspect-video h-auto w-full object-contain object-top" />}
           <div className="flex flex-1 flex-col items-start p-4">
             {c.eyebrow && <p className="eyebrow"><Formatted text={c.eyebrow} /></p>}
             <h2 className="mt-2 text-xl font-semibold"><Formatted text={c.title} /></h2>
