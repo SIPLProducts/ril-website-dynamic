@@ -44,7 +44,7 @@ function MediaPage() {
             <Link to="/" className="hover:text-brand-blue">Home</Link> / <span className="text-foreground">Media</span>
           </nav>
           <p className="eyebrow mt-6">{pg?.eyebrow ?? "Media Centre"}</p>
-          <h1 className="mt-3 text-3xl font-bold leading-tight sm:text-5xl">{pg?.title ?? "Media & Press Releases"}</h1>
+          <h1 className="page-title mt-3">{pg?.title ?? "Media & Press Releases"}</h1>
           <p className="mt-3 max-w-2xl text-base text-muted-foreground">{pg?.intro}</p>
 
           {items.length === 0 ? (

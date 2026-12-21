@@ -79,7 +79,7 @@ export function HeaderDropdown({
       <div
         id={`header-${id}-panel`}
         hidden={!open}
-        className="absolute inset-x-0 top-full w-full"
+        className="header-panel absolute inset-x-0 top-full w-full"
       >
         <div
           className="max-h-[calc(100dvh-110px)] overflow-y-auto border-y border-border bg-background shadow-xl"

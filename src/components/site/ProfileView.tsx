@@ -29,7 +29,7 @@ export function ProfileView({ person: d, others }: { person: MgmtPerson; others:
             <div className="mx-auto w-full max-w-xs md:mx-0 md:max-w-none">
               <div className="md:sticky md:top-32">
                 {d.image ? (
-                  <AdjustableImage src={d.image} alt={d.name} className="aspect-[4/5] w-full rounded-sm border border-border bg-surface object-cover object-[50%_25%]" />
+                  <AdjustableImage src={d.image} alt={d.name} width={440} height={550} fetchPriority="high" className="aspect-[4/5] w-full rounded-sm border border-border bg-surface object-cover object-[50%_25%]" />
                 ) : (
                   <div className="flex aspect-[4/5] w-full flex-col items-center justify-center gap-3 rounded-sm border border-border bg-surface text-muted-foreground" role="img" aria-label={`Photograph of ${d.name} to be added`}>
                     <UserRound className="size-20" strokeWidth={1} />
@@ -40,7 +40,7 @@ export function ProfileView({ person: d, others }: { person: MgmtPerson; others:
               </div>
             </div>
             <div className="min-w-0 max-w-3xl">
-              <h1 className="text-3xl font-bold leading-tight sm:text-4xl">{d.name}</h1>
+              <h1 className="page-title">{d.name}</h1>
               <p className="mt-2 font-display text-sm font-semibold uppercase tracking-[0.14em] text-brand-orange">{d.designation}</p>
               <div className="mt-8 space-y-10">
                 {sections.map((s) => (

@@ -16,7 +16,7 @@ export const Route = createFileRoute("/contact")({
 });
 
 function ContactLayout({ children }: { children: ReactNode }) {
-  return <div className="min-h-screen bg-background"><SiteHeader /><main className="pb-16 pt-28 lg:pt-32"><div className="mx-auto max-w-[1400px] px-5 lg:px-10"><p className="eyebrow">Ramky Infrastructure</p><h1 className="mb-8 mt-3 text-3xl font-bold text-brand-blue sm:text-4xl">Contact Us</h1>{children}</div></main><SiteFooter /></div>;
+  return <div className="min-h-screen bg-background"><SiteHeader /><main className="pb-16 pt-28 lg:pt-32"><div className="mx-auto max-w-[1400px] px-5 lg:px-10"><p className="eyebrow">Ramky Infrastructure</p><h1 className="page-title mb-8 mt-3 text-brand-blue">Contact Us</h1>{children}</div></main><SiteFooter /></div>;
 }
 function Page() {
   const { data } = useSuspenseQuery(pageListQuery("contact_offices"));

@@ -34,7 +34,7 @@ function SeniorManagementPage() {
       <main className="pb-20 pt-32 lg:pt-36">
         <div className="mx-auto max-w-[1200px] px-5 lg:px-10">
           <p className="eyebrow">Management</p>
-          <h1 className="mt-4 text-3xl font-bold sm:text-4xl">Senior Management</h1>
+          <h1 className="page-title mt-4">Senior Management</h1>
           <a href="/#senior-management" className="mt-4 inline-flex items-center gap-2 font-display text-sm font-semibold uppercase tracking-[0.08em] text-brand-blue hover:text-brand-orange">
             <ArrowLeft className="size-4" /> Back to Management
           </a>
@@ -45,14 +45,14 @@ function SeniorManagementPage() {
               {members.map((m) => (
                 <li key={m.id} className="text-center">
                   {m.image ? (
-                    <AdjustableImage src={m.image} alt={m.name} loading="lazy" className="aspect-[4/5] w-full rounded-sm border border-border bg-surface object-cover object-[50%_20%]" />
+                    <AdjustableImage src={m.image} alt={m.name} loading="lazy" width={320} height={400} className="mx-auto aspect-[4/5] w-full max-w-xs rounded-sm border border-border bg-surface object-cover object-[50%_20%]" />
                   ) : (
                     <div className="flex aspect-[4/5] w-full items-center justify-center rounded-sm border border-border bg-surface text-muted-foreground">
                       <UserRound className="size-16" strokeWidth={1} />
                     </div>
                   )}
                   <p className="mt-4 font-display text-base font-semibold">{m.name}</p>
-                  <p className="mt-1 font-display text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-brand-orange">{m.designation}</p>
+                  <p className="mt-1 font-display text-xs font-semibold uppercase tracking-[0.1em] text-brand-orange">{m.designation}</p>
                 </li>
               ))}
             </ul>

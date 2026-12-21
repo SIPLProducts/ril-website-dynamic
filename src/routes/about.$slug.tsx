@@ -72,12 +72,12 @@ function AboutSectionPage() {
       <SiteHeader />
       <main>
         <section className="ink-panel relative overflow-hidden pb-20 pt-36 lg:pb-28 lg:pt-44">
-          {banner && (<><AdjustableImage src={banner} alt="" className="absolute inset-0 h-full w-full object-cover" /><div className="absolute inset-0 bg-ink/75" aria-hidden="true" /></>)}
+          {banner && (<><AdjustableImage src={banner} alt="" width={1920} height={1080} fetchPriority="high" className="absolute inset-0 h-full w-full object-cover" /><div className="absolute inset-0 bg-ink/75" aria-hidden="true" /></>)}
           <div className="absolute inset-y-0 right-0 w-1/3 border-l border-ink-foreground/10" aria-hidden="true" />
           <div className="relative mx-auto grid max-w-[1400px] gap-12 px-5 lg:grid-cols-[1fr_18rem] lg:items-end lg:px-10">
             <div className="max-w-4xl">
               <p className="eyebrow">{eyebrow}</p>
-              <h1 className="mt-5 text-4xl font-bold leading-tight text-ink-foreground sm:text-5xl lg:text-7xl">
+              <h1 className="page-title mt-5 text-ink-foreground">
                 {title}
               </h1>
               <p className="mt-6 max-w-2xl text-lg leading-relaxed text-ink-foreground/70 sm:text-xl">
@@ -90,14 +90,14 @@ function AboutSectionPage() {
           </div>
         </section>
 
-        <section className="mx-auto max-w-[1400px] px-5 py-16 lg:px-10 lg:py-24">
+        <section className="mx-auto max-w-[1400px] section-space px-5 lg:px-10">
           <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(20rem,0.75fr)] lg:gap-24">
             <div>
               <p className="eyebrow">About Ramky</p>
-              <p className="mt-5 max-w-3xl font-display text-2xl font-semibold leading-relaxed text-foreground sm:text-3xl">
+              <p className="mt-5 max-w-3xl font-display text-xl font-semibold leading-relaxed text-foreground sm:text-2xl">
                 {statement}
               </p>
-              {sideImage && <AdjustableImage src={sideImage} alt={title} className="mt-8 w-full max-w-3xl rounded-lg object-cover" />}
+              {sideImage && <AdjustableImage src={sideImage} alt={title} loading="lazy" width={1200} height={800} className="mt-8 w-full max-w-3xl rounded-lg object-cover" />}
               <a
                 href="/#about"
                 className="mt-9 inline-flex items-center gap-2 font-display text-sm font-semibold uppercase text-brand-blue transition-colors hover:text-brand-orange"
@@ -143,7 +143,7 @@ function AboutSectionPage() {
         {section.slug === "strength-strategies" && <StrengthPillars extra={c?.extra ?? {}} />}
         {section.slug === "clientele" && (
           <section className="mx-auto max-w-[1400px] px-5 pb-16 lg:px-10 lg:pb-24">
-            <h2 className="mb-8 text-3xl font-bold">Our Clientele</h2>
+            <h2 className="section-title mb-8">Our Clientele</h2>
             <ClientGrid items={live?.clients ?? []} />
           </section>
         )}

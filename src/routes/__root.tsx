@@ -20,6 +20,7 @@ import { hiddenLinksCss, isUrlHidden } from "../lib/page-visibility";
 import { useQuery } from "@tanstack/react-query";
 import { useLocation } from "@tanstack/react-router";
 import { Toaster } from "@/components/ui/sonner";
+import { PublicPresentation } from "@/components/site/PublicPresentation";
 
 function NotFoundComponent() {
   return (
@@ -162,7 +163,7 @@ function VisibilityGate() {
   if (isAdmin) return <Outlet />;
   const tCss = themeCss(theme); const tFonts = themeFontsHref(theme);
   const themed = <>{tFonts && <link rel="stylesheet" href={tFonts} />}{tCss && <style>{tCss}</style>}</>;
-  if (hidden.length === 0) return <>{themed}<Outlet /></>;
+  if (hidden.length === 0) return <>{themed}<PublicPresentation pageKey={loc.href}><Outlet /></PublicPresentation></>;
   const search = typeof loc.searchStr === "string" ? loc.searchStr : "";
   if (isUrlHidden(hidden, loc.pathname, search)) return <NotFoundComponent />;
   const css = hiddenLinksCss(hidden);
@@ -170,7 +171,7 @@ function VisibilityGate() {
     <>
       {themed}
       {css && <style>{css}</style>}
-      <Outlet />
+      <PublicPresentation pageKey={loc.href}><Outlet /></PublicPresentation>
     </>
   );
 }

@@ -64,7 +64,7 @@ function VerticalPage() {
             <ArrowLeft className="size-4" />  All capabilities
           </Link>
           <p className="eyebrow mt-8"><Formatted text={data.eyebrow} /></p>
-          <h1 className="mt-4 text-3xl font-bold sm:text-5xl"><Formatted text={vertical.title} /></h1>
+          <h1 className="page-title mt-4"><Formatted text={vertical.title} /></h1>
           <p className="mt-4 max-w-2xl text-muted-foreground"><Formatted text={vertical.description} /></p>
           <div className="mt-6 flex flex-wrap gap-2">
             {data.verticals.map((v) => (

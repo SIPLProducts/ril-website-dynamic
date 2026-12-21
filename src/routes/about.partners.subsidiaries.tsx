@@ -37,7 +37,7 @@ function SubsidiariesPage() {
         <section className="ink-panel pb-16 pt-36 lg:pb-20 lg:pt-44">
           <div className="mx-auto max-w-[1400px] px-5 lg:px-10">
             <p className="eyebrow">About Ramky · Partners</p>
-            <h1 className="mt-5 text-4xl font-bold text-ink-foreground sm:text-5xl lg:text-6xl">Subsidiaries</h1>
+            <h1 className="page-title mt-5 text-ink-foreground">Subsidiaries</h1>
           </div>
         </section>
         <section className="mx-auto max-w-[1400px] px-5 py-14 lg:px-10 lg:py-20">

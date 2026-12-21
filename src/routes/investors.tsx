@@ -63,7 +63,7 @@ function InvestorsPage() {
             {category.subTabs.length > 1 && <> / <span className="text-foreground">{subTab.label}</span></>}
             {subTab.children && <> / <span className="text-foreground">{leaf.label}</span></>}
           </nav>
-          <h1 className="mt-3 text-3xl font-bold leading-tight sm:text-4xl">Investor Relations</h1>
+          <h1 className="page-title mt-3">Investor Relations</h1>
           <p className="mt-2 max-w-2xl text-sm text-muted-foreground">{category.summary}</p>
 
           {/* Mobile: two selects */}

@@ -102,7 +102,7 @@ function AccoladesPage() {
       <main className="pb-20 pt-32 lg:pt-36">
         <div className="mx-auto max-w-[1200px] px-5 lg:px-10">
           <p className="eyebrow">Accolades</p>
-          <h1 className="mt-4 text-3xl font-bold sm:text-4xl">Celebrating achievements and milestones.</h1>
+          <h1 className="page-title mt-4">Celebrating achievements and milestones.</h1>
           <div className="mt-12">
             {rowYears.map((y) => {
               const fy = fyFromEnd(y);

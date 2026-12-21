@@ -116,30 +116,31 @@ function EsgPage() {
       {viewer && <ReportViewer doc={viewer} pdf={settings.pdfViewer} onClose={() => setViewer(null)} />}
       <main>
         {/* Hero */}
-        <section className="relative isolate flex min-h-[30rem] items-center overflow-hidden bg-[#0d2b1f] pb-14 pt-32 text-white sm:min-h-[34rem] lg:min-h-[38rem] lg:pb-16 lg:pt-36">
+        <section className="relative isolate flex min-h-[30rem] items-center overflow-hidden bg-sustainability-deep pb-14 pt-32 text-sustainability-foreground sm:min-h-[34rem] lg:min-h-[38rem] lg:pb-16 lg:pt-36">
           {(sideImage ?? section.bannerImage) && (
             <AdjustableImage
               src={sideImage ?? section.bannerImage ?? undefined}
+              width={1920} height={1080} fetchPriority="high"
               alt={section.slug === "social" ? "Team members planting and watering a sapling together at a tree-planting drive in India" : `${section.title} at Ramky Infrastructure`}
               className={`absolute inset-0 -z-10 h-full w-full object-cover ${section.slug === "social" ? "object-[70%_30%] sm:object-[50%_20%]" : "object-center"}`}
               style={{ filter: "saturate(1.05) contrast(1.03)" }}
             />
           )}
-          <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#0d2b1f]/85 via-[#0d2b1f]/45 to-transparent" aria-hidden="true" />
-          <div className="absolute inset-0 -z-10 bg-gradient-to-t from-[#0d2b1f]/35 via-transparent to-[#0d2b1f]/25" aria-hidden="true" />
+          <div className="absolute inset-0 -z-10 bg-gradient-to-r from-sustainability-deep/85 via-sustainability-deep/45 to-transparent" aria-hidden="true" />
+          <div className="absolute inset-0 -z-10 bg-gradient-to-t from-sustainability-deep/35 via-transparent to-sustainability-deep/25" aria-hidden="true" />
           {section.slug === "social" && sideImage === socialImage.url && (
-            <p className="absolute bottom-2 right-3 text-[10px] text-white/60">Photo: Plantation / Wikimedia Commons, CC BY-SA 4.0</p>
+            <p className="absolute bottom-2 right-3 text-[10px] text-sustainability-foreground/60">Photo: Plantation / Wikimedia Commons, CC BY-SA 4.0</p>
           )}
           <div className="relative mx-auto w-full max-w-[1400px] px-5 lg:px-10">
             <div className="max-w-3xl">
-              <p className="inline-flex items-center gap-2 font-display text-xs font-bold uppercase tracking-[0.22em] text-emerald-300 [text-shadow:0_1px_6px_rgba(0,0,0,0.6)]">
+              <p className="inline-flex items-center gap-2 font-display text-xs font-bold uppercase tracking-[0.22em] text-sustainability-muted [text-shadow:0_1px_6px_rgba(0,0,0,0.6)]">
                 <Icon className="size-4" aria-hidden="true" /> ESG · {section.eyebrow}
               </p>
-              <h1 className="mt-5 text-4xl font-bold leading-tight sm:text-5xl lg:text-6xl xl:text-7xl [text-shadow:0_2px_12px_rgba(0,0,0,0.5)]">
+              <h1 className="page-title mt-5 [text-shadow:0_2px_12px_rgba(0,0,0,0.5)]">
                 {section.title}
               </h1>
               <div className="mt-6 h-1 w-16 rounded-full bg-brand-orange" aria-hidden="true" />
-              <p className="mt-6 max-w-2xl text-lg leading-relaxed text-white/95 [text-shadow:0_1px_8px_rgba(0,0,0,0.6)] sm:text-xl">
+              <p className="mt-6 max-w-2xl text-lg leading-relaxed text-sustainability-foreground/95 [text-shadow:0_1px_8px_rgba(0,0,0,0.6)] sm:text-xl">
                 {section.hero}
               </p>
             </div>
@@ -202,11 +203,11 @@ function EsgPage() {
                         <AdjustableImage src={frameworkImg(metric.value)} alt={metric.label || metric.value} loading="lazy" className="h-full w-auto max-w-full object-contain" />
                       </div>
                     ) : MetricIcon && (
-                      <div className="mb-5 flex size-11 items-center justify-center rounded-sm bg-emerald-700/10 text-emerald-700">
+                      <div className="mb-5 flex size-11 items-center justify-center rounded-sm bg-emerald-700/10 text-brand-green">
                         <MetricIcon className="size-6" strokeWidth={1.7} aria-hidden="true" />
                       </div>
                     )}
-                    <p className={`font-display text-4xl font-bold tabular-nums lg:text-5xl ${section.slug === "environmental" ? improved || compliant ? "text-brand-green" : "text-brand-orange" : "text-emerald-700"}`}>
+                    <p className={`font-display text-4xl font-bold tabular-nums lg:text-5xl ${section.slug === "environmental" ? improved || compliant ? "text-brand-green" : "text-brand-orange" : "text-brand-green"}`}>
                       {metric.value}
                     </p>
                     {metric.label && (
@@ -214,7 +215,7 @@ function EsgPage() {
                     )}
                     {trend && <MetricTrendToggle trend={trend} environmental />}
                     {section.slug === "esg-reporting" && metric.url && (
-                      <a href={metric.url.startsWith("/files/") ? `${metric.url}${metric.url.includes("?") ? "&" : "?"}download` : metric.url} download target={metric.url.startsWith("/") ? undefined : "_blank"} rel="noopener noreferrer" className="mt-5 inline-flex items-center justify-center gap-2 rounded-sm bg-brand-orange px-4 py-2.5 font-display text-xs font-semibold uppercase tracking-[0.1em] text-white transition-opacity hover:opacity-90">
+                      <a href={metric.url.startsWith("/files/") ? `${metric.url}${metric.url.includes("?") ? "&" : "?"}download` : metric.url} download target={metric.url.startsWith("/") ? undefined : "_blank"} rel="noopener noreferrer" className="mt-5 inline-flex items-center justify-center gap-2 rounded-sm bg-brand-orange px-4 py-2.5 font-display text-xs font-semibold uppercase tracking-[0.1em] text-sustainability-foreground transition-opacity hover:opacity-90">
                         <Download className="size-4" /> Download PDF
                       </a>
                     )}
@@ -225,7 +226,7 @@ function EsgPage() {
           )}
           {section.metricGroups?.map((group) => (
             <div key={group.title} className="mt-10">
-              <h2 className="border-l-4 border-emerald-600 pl-3 font-display text-xl font-bold text-foreground">
+              <h2 className="border-l-4 border-brand-green pl-3 font-display text-xl font-bold text-foreground">
                 {group.title}
               </h2>
               <div className={section.slug === "social" ? "mt-4 grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-[repeat(3,minmax(0,20rem))]" : "mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4"}>
@@ -244,7 +245,7 @@ function EsgPage() {
                     key={metric.label}
                     className="overflow-hidden rounded-sm border border-border bg-surface p-6 transition-shadow hover:shadow-lg"
                   >
-                    <p className={`font-display ${value === "Not Disclosed" ? "text-xl" : "text-4xl"} font-bold ${section.slug === "environmental" ? improved ? "text-brand-green" : "text-brand-orange" : "text-emerald-700"}`}>{value}</p>
+                    <p className={`font-display ${value === "Not Disclosed" ? "text-xl" : "text-4xl"} font-bold ${section.slug === "environmental" ? improved ? "text-brand-green" : "text-brand-orange" : "text-brand-green"}`}>{value}</p>
                     <p className={`mt-3 text-sm leading-relaxed text-muted-foreground ${section.slug === "environmental" ? "min-h-16 font-medium" : ""}`}>{metric.label}</p>
                     {trend && <MetricTrendToggle trend={trend} environmental={section.slug === "environmental"} />}
                   </div>
@@ -276,7 +277,7 @@ function EsgPage() {
                         <Formatted text={item.title} />
                       </span>
                       <ChevronDown
-                        className={`size-5 shrink-0 text-emerald-700 transition-transform ${open ? "rotate-180" : ""}`}
+                        className={`size-5 shrink-0 text-brand-green transition-transform ${open ? "rotate-180" : ""}`}
                       />
                     </button>
                     {open && (
@@ -317,7 +318,7 @@ function EsgPage() {
                     <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
                       {byYear.get(year)!.map((report) => (
                         <div key={report.title} className="flex flex-col rounded-sm border border-border bg-background p-6 transition-shadow hover:shadow-lg">
-                          <FileText className="size-8 text-emerald-700" strokeWidth={1.5} aria-hidden="true" />
+                          <FileText className="size-8 text-brand-green" strokeWidth={1.5} aria-hidden="true" />
                           <h4 className="mt-4 font-display text-lg font-semibold leading-snug">{report.title}</h4>
                           <p className="mt-2 flex-1 text-sm leading-relaxed text-muted-foreground">{report.description}</p>
                           {report.url ? (
@@ -325,7 +326,7 @@ function EsgPage() {
                               <button
                                 type="button"
                                 onClick={() => setViewer({ title: report.title, url: report.url! })}
-                                className="inline-flex items-center justify-center gap-2 rounded-sm bg-emerald-700 px-4 py-2.5 font-display text-xs font-semibold uppercase tracking-[0.1em] text-white transition-opacity hover:opacity-90"
+                                className="inline-flex items-center justify-center gap-2 rounded-sm bg-emerald-700 px-4 py-2.5 font-display text-xs font-semibold uppercase tracking-[0.1em] text-sustainability-foreground transition-opacity hover:opacity-90"
                               >
                                 <ArrowUpRight className="size-4" /> {settings.pdfViewer.exploreLabel || "Explore"}
                               </button>
@@ -334,7 +335,7 @@ function EsgPage() {
                                 download
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="inline-flex items-center justify-center gap-2 rounded-sm border border-emerald-700 px-4 py-2.5 font-display text-xs font-semibold uppercase tracking-[0.1em] text-emerald-700 transition-colors hover:bg-emerald-50"
+                                className="inline-flex items-center justify-center gap-2 rounded-sm border border-emerald-700 px-4 py-2.5 font-display text-xs font-semibold uppercase tracking-[0.1em] text-brand-green transition-colors hover:bg-emerald-50"
                               >
                                 <Download className="size-4" /> Download PDF
                               </a>
@@ -355,20 +356,20 @@ function EsgPage() {
         )}
 
         {/* CTA */}
-        <section className="bg-[#0d2b1f] text-white">
+        <section className="bg-sustainability-deep text-sustainability-foreground">
           <div className="mx-auto flex max-w-[1400px] flex-col items-start gap-8 px-5 py-16 lg:flex-row lg:items-center lg:justify-between lg:px-10 lg:py-20">
             <div className="max-w-2xl">
-              <p className="font-display text-xs font-bold uppercase tracking-[0.22em] text-emerald-300">
+              <p className="font-display text-xs font-bold uppercase tracking-[0.22em] text-sustainability-muted">
                 {settings.talkToUs.eyebrow}
               </p>
               <h2 className="mt-4 font-display text-3xl font-bold leading-tight lg:text-4xl">
                 {settings.talkToUs.heading}
               </h2>
-              <p className="mt-4 whitespace-pre-line text-white/70">{settings.talkToUs.body}</p>
+              <p className="mt-4 whitespace-pre-line text-sustainability-foreground/70">{settings.talkToUs.body}</p>
             </div>
             <div className="flex flex-col items-start gap-3">
               <SustainabilityContactButton label={settings.talkToUs.button} className="inline-flex items-center gap-2 rounded-sm bg-emerald-500 px-7 py-4 font-display text-sm font-semibold uppercase tracking-[0.12em] text-[#0d2b1f] transition-opacity hover:opacity-90" />
-              <p className="max-w-sm text-sm text-white/80">{settings.talkToUs.note} <a href={`tel:${settings.talkToUs.phone.replace(/[^\d+]/g, "")}`} className="font-semibold text-emerald-300 hover:underline">{settings.talkToUs.phone}</a></p>
+              <p className="max-w-sm text-sm text-sustainability-foreground/80">{settings.talkToUs.note} <a href={`tel:${settings.talkToUs.phone.replace(/[^\d+]/g, "")}`} className="font-semibold text-sustainability-muted hover:underline">{settings.talkToUs.phone}</a></p>
             </div>
           </div>
         </section>
@@ -414,9 +415,9 @@ function ReportViewer({ doc, pdf, onClose }: { doc: { title: string; url: string
     <div role="dialog" aria-modal="true" aria-label={doc.title} className="fixed inset-0 z-[60] flex items-center justify-center bg-foreground/60 p-3 sm:p-8" onClick={onClose}>
       <div className="flex h-full w-full max-w-5xl flex-col overflow-hidden rounded-sm bg-background shadow-2xl" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center gap-3 border-b border-border px-4 py-3">
-          <FileText className="size-5 shrink-0 text-emerald-700" />
+          <FileText className="size-5 shrink-0 text-brand-green" />
           <p className="min-w-0 flex-1 truncate text-sm font-semibold">{doc.title}</p>
-          {pdf.allowDownload && <a href={doc.url} download={`${doc.title.replace(/[^\w\- ]+/g, "").trim() || "report"}.pdf`} className="inline-flex items-center gap-1.5 rounded-sm border border-border px-3 py-1.5 text-xs font-semibold text-emerald-700 hover:bg-surface"><Download className="size-4" /> {pdf.downloadLabel || "Download Report"}</a>}
+          {pdf.allowDownload && <a href={doc.url} download={`${doc.title.replace(/[^\w\- ]+/g, "").trim() || "report"}.pdf`} className="inline-flex items-center gap-1.5 rounded-sm border border-border px-3 py-1.5 text-xs font-semibold text-brand-green hover:bg-surface"><Download className="size-4" /> {pdf.downloadLabel || "Download Report"}</a>}
           <button type="button" onClick={onClose} aria-label="Close viewer" className="rounded-sm p-1 hover:bg-surface"><X className="size-5" /></button>
         </div>
         <PdfCanvasViewer url={doc.url} />
@@ -435,7 +436,7 @@ function ReportYear({ year, count, defaultOpen, children }: { year: string; coun
           <span className="font-display text-2xl font-bold text-brand-orange">{year}</span>
           <span className="rounded-full border border-border px-2.5 py-0.5 text-xs font-semibold text-muted-foreground">{count} {count === 1 ? "report" : "reports"}</span>
         </span>
-        <ChevronDown className={`size-5 shrink-0 text-emerald-700 transition-transform ${open ? "rotate-180" : ""}`} aria-hidden="true" />
+        <ChevronDown className={`size-5 shrink-0 text-brand-green transition-transform ${open ? "rotate-180" : ""}`} aria-hidden="true" />
       </button>
       {open ? children : null}
     </div>

@@ -187,9 +187,11 @@
   transition:
     transform 0.35s cubic-bezier(0.2, 0.7, 0.3, 1),
     box-shadow 0.35s ease;
-  &:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 24px 50px -24px oklch(0.22 0.03 252 / 0.4);
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    &:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 24px 50px -24px color-mix(in oklab, var(--ink) 35%, transparent);
+    }
   }
 }
 
@@ -296,6 +298,79 @@
 
 @utility hero-text-in {
   animation: hero-text-in 0.9s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+
+/* Public presentation only; Admin and its editable theme controls remain independent. */
+@utility page-title {
+  font-size: clamp(1.875rem, 1.25rem + 2vw, 3rem);
+  font-weight: 700;
+  line-height: 1.14;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+  max-width: 24ch;
+}
+@utility hero-title {
+  font-size: clamp(2rem, 1.1rem + 3vw, 3.75rem);
+  font-weight: 700;
+  line-height: 1.1;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+@utility section-title {
+  font-size: clamp(1.625rem, 1.1rem + 1.5vw, 2.5rem);
+  font-weight: 700;
+  line-height: 1.2;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+@utility section-space { padding-block: clamp(3rem, 5vw, 5rem); }
+
+.public-site {
+  --presentation-shadow: 0 16px 36px -24px color-mix(in oklab, var(--ink) 35%, transparent);
+}
+.public-site main :where(h1, h2, h3, p) { overflow-wrap: break-word; }
+.public-site main :where(p) { text-wrap: pretty; }
+.public-site :where(a, button, select, input, textarea):focus-visible {
+  outline: 2px solid var(--brand-blue);
+  outline-offset: 4px;
+}
+.public-site main :where(a, button) { scroll-margin-top: 8rem; }
+.public-site :where(header, footer) a { transition: color 180ms ease, background-color 180ms ease; }
+.public-site header :where(a[aria-current="page"]) { color: var(--brand-blue); }
+.public-site main :where(nav[aria-label="Careers navigation"]) a {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  border-bottom: 2px solid transparent;
+}
+.public-site main :where(nav[aria-label="Careers navigation"]) a[aria-current="page"] { border-color: var(--brand-orange); }
+.skip-to-content {
+  position: fixed;
+  top: 0.75rem;
+  left: 1rem;
+  z-index: 100;
+  transform: translateY(-200%);
+  border-radius: var(--radius);
+  padding: 0.75rem 1rem;
+  background: var(--background);
+  color: var(--brand-blue);
+  box-shadow: var(--presentation-shadow);
+  font-weight: 600;
+}
+.skip-to-content:focus { transform: translateY(0); }
+@keyframes public-page-enter { from { opacity: 0.85; } to { opacity: 1; } }
+@keyframes public-section-enter { from { transform: translateY(10px); } to { transform: translateY(0); } }
+.public-site .page-enter { animation: public-page-enter 240ms ease-out; }
+.public-site .section-enter { animation: public-section-enter 420ms cubic-bezier(0.2, 0.7, 0.3, 1); }
+.public-site .header-panel[hidden] { display: none; }
+.public-site .header-panel:not([hidden]) { animation: public-page-enter 180ms ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  .public-site *, .public-site *::before, .public-site *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+  .public-site .card-lift:hover, .public-site .journey-card:hover { transform: none; }
 }
 
 @utility neu-bg { background-color: var(--neu-bg); color: var(--neu-ink); }

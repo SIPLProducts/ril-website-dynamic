@@ -70,14 +70,18 @@ const HERO_SLIDES = [
 
 export function Hero() {
   const [active, setActive] = useState(0);
-  const [paused, setPaused] = useState(false);
+  const [paused, setPaused] = useState(true);
   const { data: top } = useQuery(homeTopQuery());
   const dbSlides = (top?.slides ?? []).map((x) => ({ ...x, src: resolveHomeAsset(x.image) ?? "" })).filter((x) => x.src);
   const SLIDES = top ? (dbSlides.length ? dbSlides : HERO_SLIDES) : HERO_SLIDES;
   const activeSlide = SLIDES[active] ?? SLIDES[0]!;
 
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) setPaused(true);
+    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+    setPaused(media.matches);
+    const change = () => { if (media.matches) setPaused(true); };
+    media.addEventListener("change", change);
+    return () => media.removeEventListener("change", change);
   }, []);
 
   useEffect(() => {
@@ -91,25 +95,25 @@ export function Hero() {
   const textShadow = "[text-shadow:0_1px_14px_oklch(0.18_0.03_252/0.6)]";
 
   return (
-    <section id="top" className="relative isolate min-h-[92vh] overflow-hidden bg-ink">
+    <section id="top" className="relative isolate min-h-[min(88svh,58rem)] overflow-hidden bg-ink">
       {SLIDES.map((slide, i) => {
         const cls = `absolute inset-0 size-full object-cover transition-opacity duration-1000 ${i === active ? "opacity-100" : "opacity-0"}`;
         return isVideo(slide.src) ? (
           <video key={slide.src} src={slide.src} autoPlay muted loop playsInline preload={i === 0 ? "auto" : "metadata"} aria-hidden className={cls} />
         ) : (
           <AdjustableImage key={slide.src} src={slide.src} alt={slide.alt} width={1920} height={1080}
-            loading={i === 0 ? undefined : "lazy"} aria-hidden={i !== active} className={cls} />
+            fetchPriority={i === 0 ? "high" : "low"} loading={i === 0 ? undefined : "lazy"} aria-hidden={i !== active} className={cls} />
         );
       })}
       <div className="absolute inset-0 bg-gradient-to-r from-ink/85 via-ink/45 to-transparent" />
       <div className="absolute inset-x-0 bottom-0 h-3/4 bg-gradient-to-t from-ink/70 via-ink/30 to-transparent lg:h-1/2 lg:from-ink/45 lg:via-ink/15" />
-      <div className={`relative mx-auto flex min-h-[92vh] max-w-[1400px] flex-col justify-end px-5 pb-16 pt-40 lg:px-10 lg:pb-24 ${textShadow}`}>
+      <div className={`relative mx-auto flex min-h-[min(88svh,58rem)] max-w-[1400px] flex-col justify-end px-5 pb-16 pt-40 lg:px-10 lg:pb-24 ${textShadow}`}>
         <p className="eyebrow">Ramky Infrastructure Limited</p>
         <div key={active}>
           <p className="hero-text-in mt-5 max-w-2xl font-display text-xs font-semibold uppercase text-ink-foreground/90">
             <span className="text-brand-orange">Project:</span> <Formatted text={activeSlide.project} />
           </p>
-          <h1 className="hero-text-in mt-4 max-w-4xl text-4xl font-bold leading-[1.05] text-ink-foreground sm:text-6xl lg:text-7xl">
+          <h1 className="hero-text-in mt-4 hero-title max-w-4xl text-ink-foreground">
             <Formatted text={activeSlide.headline} />
           </h1>
           <p
@@ -126,7 +130,7 @@ export function Hero() {
               type="button"
               aria-label={`Show slide ${i + 1}`}
               aria-current={i === active}
-              onClick={() => setActive(i)}
+              onClick={() => { setActive(i); setPaused(true); }}
               className="group/dot flex h-11 items-center px-1.5"
             >
               <span
@@ -165,10 +169,10 @@ export function StatsBand() {
   if (!items.length) return null;
   return (
     <section className="border-b border-border bg-surface">
-      <div className="mx-auto grid max-w-[1280px] grid-cols-1 gap-x-8 gap-y-10 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 px-5 py-12 sm:px-8 lg:px-10">
+      <div style={{ "--stats-columns": Math.min(items.length, 6) } as React.CSSProperties} className="mx-auto grid max-w-[1400px] grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-[repeat(var(--stats-columns),minmax(0,1fr))] px-5 py-10 lg:px-10">
         {items.map((s) => (
           <div key={s.label} className="rule-accent pt-6">
-            <p className="font-display text-4xl font-bold text-brand-blue lg:text-[1.75rem] xl:text-4xl"><Formatted text={s.value} /></p>
+            <p className="font-display text-3xl font-bold text-brand-blue xl:text-4xl"><Formatted text={s.value} /></p>
             <p className="mt-2 text-sm text-muted-foreground"><Formatted text={s.label} /></p>
           </div>
         ))}
@@ -200,11 +204,11 @@ export function About() {
     return url ? { slot: f.slot, url, alt: d!.alt || f.alt, position: d!.position || f.position } : f;
   });
   return (
-    <section id="about" className="mx-auto max-w-[1400px] px-5 py-20 lg:px-10 lg:py-28">
+    <section id="about" className="mx-auto max-w-[1400px] px-5 section-space lg:px-10">
       <div className="grid gap-14 lg:grid-cols-[1fr_1.05fr] lg:items-center">
         <div>
           <p className="eyebrow">{a?.eyebrow || "Who we are"}</p>
-          <h2 className="mt-4 text-3xl font-bold leading-tight sm:text-4xl lg:text-5xl">
+          <h2 className="mt-4 section-title">
             {a?.title || "An integrated developer of essential public infrastructure."}
           </h2>
           <div className="mt-6 text-base leading-relaxed text-muted-foreground">
@@ -271,11 +275,11 @@ export function Businesses() {
   const { data } = useQuery(capabilitiesQuery());
   if (!data) return null;
   return (
-    <section id="businesses" className="bg-surface py-20 lg:py-28">
+    <section id="businesses" className="bg-surface section-space">
       <div className="mx-auto max-w-[1400px] px-5 lg:px-10">
         <div className="max-w-3xl">
           <p className="eyebrow"><Formatted text={data.eyebrow} /></p>
-          <h2 className="mt-4 text-3xl font-bold leading-tight sm:text-4xl lg:text-5xl"><Formatted text={data.title} /></h2>
+          <h2 className="mt-4 section-title"><Formatted text={data.title} /></h2>
           {data.intro && <p className="mt-4 text-lg text-muted-foreground"><Formatted text={data.intro} /></p>}
         </div>
         <div className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
@@ -310,23 +314,32 @@ export function Projects() {
   const { data } = useQuery(homeHighlightsQuery());
   const slides = data?.landmarks ?? [];
   const [index, setIndex] = useState(0);
+  const [paused, setPaused] = useState(true);
   const total = slides.length;
-  const go = (n: number) => setIndex((n + total) % total);
+  const go = (n: number) => { setPaused(true); setIndex((n + total) % total); };
 
   useEffect(() => {
-    if (total < 2) return;
+    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+    setPaused(media.matches);
+    const change = () => { if (media.matches) setPaused(true); };
+    media.addEventListener("change", change);
+    return () => media.removeEventListener("change", change);
+  }, []);
+
+  useEffect(() => {
+    if (total < 2 || paused) return;
     const t = setTimeout(() => setIndex((i) => (i + 1) % total), 6000);
     return () => clearTimeout(t);
-  }, [index, total]);
+  }, [index, total, paused]);
 
   if (!data || !total) return null;
   const current = slides[Math.min(index, total - 1)]!;
 
   return (
-    <section id="projects" className="mx-auto max-w-[1400px] px-5 py-20 lg:px-10 lg:py-28">
+    <section id="projects" className="mx-auto max-w-[1400px] px-5 section-space lg:px-10">
       <div className="max-w-2xl">
         <p className="eyebrow"><Formatted text={data.landmarkEyebrow} /></p>
-        <h2 className="mt-4 text-3xl font-bold leading-tight sm:text-4xl lg:text-5xl"><Formatted text={data.landmarkTitle} /></h2>
+        <h2 className="mt-4 section-title"><Formatted text={data.landmarkTitle} /></h2>
       </div>
       <div className="mt-12 overflow-hidden rounded-sm bg-ink">
         <div style={imageFrameStyle(resolveHomeAsset(current.image), imageDisplays)} className={`group relative w-full ${current.fit === "contain" ? "aspect-[3/1] md:aspect-[16/9] lg:aspect-[21/9]" : "aspect-[4/3] sm:aspect-[16/9] lg:aspect-[21/9]"}`}>
@@ -366,12 +379,17 @@ export function Projects() {
           <p className="mt-2 text-sm leading-relaxed text-muted-foreground"><Formatted text={current.detail} /></p>
         </div>
       </div>
-      <div className="mt-1 flex flex-wrap justify-center gap-1">
+      <div className="mt-1 flex flex-wrap items-center justify-center gap-1">
         {slides.map((p, i) => (
-          <button key={p.id} type="button" onClick={() => go(i)} aria-label={`Show ${p.name}`} className="flex h-8 min-w-11 items-center justify-center px-1">
+          <button key={p.id} type="button" onClick={() => go(i)} aria-label={`Show ${p.name}`} className="flex h-11 min-w-11 items-center justify-center px-1">
             <span className={`block h-1.5 rounded-full transition-all ${i === index ? "w-8 bg-brand-orange" : "w-4 bg-border"}`} />
           </button>
         ))}
+        {total > 1 && <button type="button" onClick={() => setPaused((value) => !value)}
+          aria-label={paused ? "Play project slideshow" : "Pause project slideshow"}
+          className="ml-2 inline-flex size-11 items-center justify-center rounded-sm border border-border text-brand-blue transition-colors hover:border-brand-orange hover:text-brand-orange">
+          {paused ? <Play className="size-4" /> : <Pause className="size-4" />}
+        </button>}
       </div>
     </section>
   );
@@ -384,10 +402,10 @@ export function Sustainability({ standalone = false }: { standalone?: boolean })
   const Heading = standalone ? "h1" : "h2";
   return (
     <section id="sustainability" className={`sustainability-panel ${standalone ? "pb-16" : ""}`}>
-      <div className="mx-auto grid max-w-[1400px] gap-12 px-5 py-20 lg:grid-cols-2 lg:items-center lg:px-10 lg:py-28">
+      <div className="section-space mx-auto grid max-w-[1400px] gap-12 px-5 lg:grid-cols-2 lg:items-center lg:px-10">
         <div>
           <p className="eyebrow"><Formatted text={s.eyebrow} /></p>
-          <Heading className="mt-4 text-[1.2rem] font-bold leading-tight text-sustainability-foreground sm:text-[1.9rem] xl:text-[2.5rem]"><Formatted text={s.title} /></Heading>
+          <Heading className="mt-4 section-title text-sustainability-foreground"><Formatted text={s.title} /></Heading>
           {s.body && <p className="mt-6 text-base leading-relaxed text-sustainability-muted"><Formatted text={s.body} /></p>}
           {s.sideStats.length > 0 && (
           <div className="mt-9 grid max-w-xl grid-cols-2 gap-6 sm:gap-10">
@@ -450,7 +468,7 @@ export function InvestorsCareers() {
     { id: "careers", eyebrow: "People & Careers", title: "Build a career that stands up", text: "Engineers, planners, safety professionals and site leaders — join teams delivering infrastructure that millions of people use every day.", to: "/careers", cta: "Explore" },
   ];
   return (
-    <section className="bg-surface py-20 lg:py-24">
+    <section className="bg-surface section-space">
       <div className="mx-auto grid max-w-[1400px] items-stretch gap-6 px-5 lg:grid-cols-3 lg:px-10">
         {cards.map((c) => (
           <div key={c.id} id={c.id} className="card-lift flex h-full scroll-mt-24 flex-col rounded-sm border border-border bg-card p-8">
@@ -556,11 +574,11 @@ export function Journey() {
   const j = top?.journey;
   const milestones = j ? j.milestones : JOURNEY_MILESTONES;
   return (
-    <section id="journey" className="scroll-mt-24 bg-surface py-20 lg:py-28">
+    <section id="journey" className="scroll-mt-24 bg-surface section-space">
       <div className="mx-auto max-w-[1400px] px-5 lg:px-10">
         <div className="max-w-3xl">
           <p className="eyebrow">{j?.eyebrow || "Our Journey"}</p>
-          <h2 className="mt-4 text-3xl font-bold leading-tight sm:text-4xl lg:text-5xl">
+          <h2 className="mt-4 section-title">
             {j?.title || "Three decades of building, milestone by milestone."}
           </h2>
         </div>
@@ -608,8 +626,8 @@ function CardBody({ name, role, bio }: { name: string; role: string; bio?: strin
   return (
     <article className="flex h-full min-h-[8rem] flex-col justify-center border border-border bg-card px-5 py-4 transition-shadow duration-300 group-hover:shadow-lg">
       <h4 className="font-display text-sm font-semibold leading-snug">{name}</h4>
-      <p className="mt-1.5 font-display text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-brand-orange">{role}</p>
-      {bio && <p className="mt-2 text-xs leading-tight text-muted-foreground">{bio}</p>}
+      <p className="mt-1.5 font-display text-xs font-semibold uppercase tracking-[0.1em] text-brand-orange">{role}</p>
+      {bio && <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{bio}</p>}
     </article>
   );
 }
@@ -620,10 +638,10 @@ export function Management() {
   const executives = people.filter((p) => p.group === "executive");
   const senior = SENIOR_CARD;
   return (
-    <section id="management" className="mx-auto max-w-[1400px] px-5 py-20 lg:px-10 lg:py-28">
+    <section id="management" className="mx-auto max-w-[1400px] px-5 section-space lg:px-10">
       <div className="max-w-3xl">
         <p className="eyebrow">Management</p>
-        <h2 className="mt-4 text-3xl font-bold leading-tight sm:text-4xl">Leadership & Management</h2>
+        <h2 className="mt-4 section-title">Leadership & Management</h2>
         <p className="mt-4 text-base leading-relaxed text-muted-foreground">
           Experienced leadership driving performance, governance and sustainable growth.
         </p>
