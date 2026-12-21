@@ -1,4 +1,4 @@
-import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
+import { Children, useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import { ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
@@ -24,7 +24,27 @@ export function HeaderDropdown({
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
+  const trigger = useRef<HTMLDivElement>(null);
+  const rail = useRef<HTMLDivElement>(null);
+  const content = useRef<HTMLDivElement>(null);
+  const columns = Math.min(3, Math.max(1, Children.count(children)));
   const open = active === id;
+  useEffect(() => {
+    if (!open) return;
+    const align = () => {
+      if (!trigger.current || !rail.current || !content.current) return;
+      const bounds = rail.current.getBoundingClientRect();
+      const start = trigger.current.getBoundingClientRect().left - bounds.left;
+      const offset = Math.max(0, Math.min(start, bounds.width - content.current.getBoundingClientRect().width));
+      content.current.style.marginLeft = `${offset}px`;
+    };
+    align();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(align);
+    if (rail.current) observer.observe(rail.current);
+    if (trigger.current) observer.observe(trigger.current);
+    return () => observer.disconnect();
+  }, [open, columns, mega]);
   useEffect(() => {
     if (!open) return;
     const outside = (event: PointerEvent) => {
@@ -59,7 +79,7 @@ export function HeaderDropdown({
         if (!event.currentTarget.contains(event.relatedTarget)) onChange(null);
       }}
     >
-      <div className="flex items-center">
+      <div ref={trigger} className="flex items-center">
         {link}
         <Button
           ref={toggle}
@@ -88,8 +108,12 @@ export function HeaderDropdown({
           }}
         >
           <div className="mx-auto max-w-[1400px] px-5 py-6 xl:px-10">
-            {!mega && <p className="mb-4 border-b border-border pb-3 font-display text-lg font-semibold text-brand-blue">{label}</p>}
-            {mega ? children : <div className="grid grid-cols-3 gap-x-10 gap-y-2 xl:grid-cols-4">{children}</div>}
+            <div ref={rail}>
+              <div ref={content} style={{ width: `min(100%, ${mega ? 960 : columns * 260}px)` }}>
+                {!mega && <p className="mb-4 border-b border-border pb-3 font-display text-lg font-semibold text-brand-blue">{label}</p>}
+                {mega ? children : <div className="grid gap-x-10 gap-y-2" style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}>{children}</div>}
+              </div>
+            </div>
           </div>
         </div>
       </div>
