@@ -14,7 +14,7 @@ export function CareersBadges({ badges }: { badges: PageListRow[] }) {
   return (
       <aside aria-label="Employer recognition" className="flex max-w-full flex-wrap items-center justify-end gap-3">
         {visible.map((badge, index) => (
-          <figure key={badge.id} className="flex max-w-full items-center gap-3 rounded-lg border border-border bg-card p-2 shadow-xs">
+          <figure key={badge.id} className="flex max-w-full items-center gap-3">
             <img src={badge["image_url"] ?? ""} alt={plainText(badge["alt_text"] || badge["title"] || "Employer badge")} width={640} height={640} fetchPriority={index === 0 ? "high" : "auto"} loading={index === 0 ? "eager" : "lazy"} className="h-28 w-auto max-w-28 object-contain sm:h-36 sm:max-w-36" />
             {(badge["title"] || badge["caption"]) && <figcaption className="max-w-48 text-left">
               {badge["title"] && <h2 className="text-base font-semibold text-brand-blue"><Formatted text={badge["title"]} /></h2>}
