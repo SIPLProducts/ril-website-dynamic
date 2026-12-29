@@ -8,14 +8,14 @@ export function CareersBadgeLayout({ badges, children }: { badges: PageListRow[]
   const visible = badges.filter((badge) => badge["image_url"]?.trim());
   if (!visible.length) return <>{children}</>;
   return (
-    <section aria-label="Careers opportunities and employer recognition" className="grid grid-cols-1 items-stretch gap-4 rounded-lg border border-border bg-muted/20 p-4">
-      <aside aria-label="Employer recognition" className="flex min-w-0 flex-col justify-center gap-4 rounded-lg bg-card p-4">
+    <section aria-label="Careers opportunities and employer recognition" className="grid min-w-0 grid-cols-1 gap-5">
+      <aside aria-label="Employer recognition" className="mx-auto flex max-w-full flex-wrap items-center justify-center gap-5 rounded-xl border border-border bg-card px-6 py-2 shadow-xs">
         {visible.map((badge, index) => (
-          <figure key={badge.id} className="flex w-full flex-col items-center gap-4 text-center">
-            <img src={badge["image_url"] ?? ""} alt={plainText(badge["alt_text"] || badge["title"] || "Employer badge")} width={640} height={640} fetchPriority={index === 0 ? "high" : "auto"} loading={index === 0 ? "eager" : "lazy"} className="h-32 w-full object-contain sm:h-36" />
-            {(badge["title"] || badge["caption"]) && <figcaption>
-              {badge["title"] && <h2 className="text-xl font-semibold text-brand-blue"><Formatted text={badge["title"]} /></h2>}
-              {badge["caption"] && <p className="mt-2 text-sm leading-relaxed text-muted-foreground"><Formatted text={badge["caption"]} /></p>}
+          <figure key={badge.id} className="flex max-w-full flex-wrap items-center justify-center gap-4">
+            <img src={badge["image_url"] ?? ""} alt={plainText(badge["alt_text"] || badge["title"] || "Employer badge")} width={640} height={640} fetchPriority={index === 0 ? "high" : "auto"} loading={index === 0 ? "eager" : "lazy"} className="h-24 w-auto max-w-40 object-contain" />
+            {(badge["title"] || badge["caption"]) && <figcaption className="max-w-64 text-center sm:text-left">
+              {badge["title"] && <h2 className="text-base font-semibold text-brand-blue"><Formatted text={badge["title"]} /></h2>}
+              {badge["caption"] && <p className="mt-1 text-sm leading-relaxed text-muted-foreground"><Formatted text={badge["caption"]} /></p>}
             </figcaption>}
           </figure>
         ))}
