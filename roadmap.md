@@ -1,4 +1,5 @@
 # Roadmap
+- [x] Remove main-site Investors dropdown; desktop/tablet/phone new-tab links and dedicated topic menu verified, seven navigation tests pass. Production frontend rebuild/redeployment required; no SQL.
 - [x] Remove the main-site Sustainability dropdown; desktop/tablet/phone direct new-tab links and dedicated topic navigation verified, seven navigation tests pass. Production frontend rebuild/redeployment required; no SQL.
 - [ ] Add live homepage NSE/BSE quotes — waiting on provider public-display licence, subscription approval and credentials.
 - [x] Refine Careers against official L&T and Tata Projects references: certification beside the heading, edge-to-edge 16:9 photos, aligned desktop cards and stacked phone cards. Verified 1280/1440/933/768/390px, loaded certification/photos, both links, reduced-motion navigation and no overflow/runtime errors; five existing tests and build pass. Admin/data unchanged; production rebuild/redeployment required.
