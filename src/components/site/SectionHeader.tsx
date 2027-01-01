@@ -37,7 +37,7 @@ export function SectionHeader({ section }: { section: "investors" | "sustainabil
     : orderSustainability(ESG_SECTIONS, settings.sustainabilityNav).map((item) => ({
         id: item.slug, label: item.title, href: `/esg/${item.slug}`, children: [],
       }));
-  const linkClass = "flex min-h-11 items-center text-base leading-relaxed font-semibold text-foreground/80 transition-colors hover:text-brand-blue";
+  const linkClass = "flex min-h-11 items-center font-display text-sm font-semibold tracking-[0.08em] text-foreground/75 transition-colors hover:text-brand-blue xl:text-[0.82rem] xl:tracking-[0.09em]";
   return (
     <header className="fixed inset-x-0 top-0 z-50 border-b bg-background uppercase shadow-sm">
       <div className="mx-auto flex max-w-[1600px] items-center gap-4 px-5 py-2 lg:px-8">
@@ -61,7 +61,7 @@ export function SectionHeader({ section }: { section: "investors" | "sustainabil
       {open && <nav id="section-navigation" aria-label={`${title} main menu`} className="max-h-[calc(100dvh-76px)] overflow-y-auto border-t px-5 pb-4 xl:hidden">
         {items.map((item) => <div key={item.id} className="border-b py-3">
           <a href={item.href} className={linkClass}>{item.label}</a>
-          {item.children.map((child) => <a key={child.href} href={child.href} className="flex min-h-11 items-center py-1 pl-4 text-base leading-relaxed text-muted-foreground">{child.label}</a>)}
+          {item.children.map((child) => <a key={child.href} href={child.href} className="flex min-h-11 items-center py-1 pl-4 text-sm leading-relaxed text-muted-foreground">{child.label}</a>)}
         </div>)}
       </nav>}
       <div className="h-[3px] bg-gradient-to-r from-brand-orange via-brand-green to-brand-blue" />
