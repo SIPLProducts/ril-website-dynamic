@@ -38,6 +38,7 @@ export function SectionHeader({ section }: { section: "investors" | "sustainabil
         id: item.slug, label: item.title, href: `/esg/${item.slug}`, children: [],
       }));
   const linkClass = "flex min-h-11 items-center font-display text-sm font-semibold tracking-[0.08em] text-foreground/75 transition-colors hover:text-brand-blue xl:text-[0.82rem] xl:tracking-[0.09em]";
+  const subLinkClass = "block py-2 font-sans text-sm font-normal normal-case leading-5 tracking-normal text-muted-foreground transition-colors hover:text-brand-orange";
   return (
     <header className="fixed inset-x-0 top-0 z-50 border-b bg-background uppercase shadow-sm">
       <div className="mx-auto flex max-w-[1600px] items-center gap-4 px-5 py-2 lg:px-8">
@@ -48,8 +49,8 @@ export function SectionHeader({ section }: { section: "investors" | "sustainabil
           {items.map((item) => item.children.length ? (
             <HeaderDropdown key={item.id} id={item.id} label={item.label} active={active} onChange={setActive} style={{}} mega
               link={<a href={item.href} className={linkClass}>{item.label}</a>}>
-              <div className="grid gap-2 sm:grid-cols-2">
-                {item.children.map((child) => <a key={child.href} href={child.href} className={linkClass}>{child.label}</a>)}
+              <div className="grid gap-x-10 sm:grid-cols-2">
+                {item.children.map((child) => <a key={child.href} href={child.href} className={subLinkClass}>{child.label}</a>)}
               </div>
             </HeaderDropdown>
           ) : <a key={item.id} href={item.href} className={linkClass} aria-current={location.pathname === item.href ? "page" : undefined}>{item.label}</a>)}
@@ -61,7 +62,7 @@ export function SectionHeader({ section }: { section: "investors" | "sustainabil
       {open && <nav id="section-navigation" aria-label={`${title} main menu`} className="max-h-[calc(100dvh-76px)] overflow-y-auto border-t px-5 pb-4 xl:hidden">
         {items.map((item) => <div key={item.id} className="border-b py-3">
           <a href={item.href} className={linkClass}>{item.label}</a>
-          {item.children.map((child) => <a key={child.href} href={child.href} className="flex min-h-11 items-center py-1 pl-4 text-sm leading-relaxed text-muted-foreground">{child.label}</a>)}
+          {item.children.map((child) => <a key={child.href} href={child.href} className={`${subLinkClass} flex min-h-11 items-center pl-4`}>{child.label}</a>)}
         </div>)}
       </nav>}
       <div className="h-[3px] bg-gradient-to-r from-brand-orange via-brand-green to-brand-blue" />
