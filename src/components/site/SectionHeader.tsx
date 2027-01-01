@@ -44,7 +44,6 @@ export function SectionHeader({ section }: { section: "investors" | "sustainabil
         <a href="/" aria-label="Ramky Infrastructure home" className="shrink-0">
           <img src={logo.url} alt="Ramky Infrastructure" width={140} height={132} className="h-14 w-auto object-contain" />
         </a>
-        <a href={section === "investors" ? "/investors" : "/sustainability"} className="shrink-0 text-base font-bold text-brand-blue">{title}</a>
         <nav aria-label={`${title} main menu`} className="ml-auto hidden items-center gap-6 whitespace-nowrap xl:flex 2xl:gap-8">
           {items.map((item) => item.children.length ? (
             <HeaderDropdown key={item.id} id={item.id} label={item.label} active={active} onChange={setActive} style={{}} mega
