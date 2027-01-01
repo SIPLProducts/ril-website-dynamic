@@ -6,9 +6,8 @@ import { Button } from "@/components/ui/button";
 import { ChevronDown, Menu, X } from "lucide-react";
 import logoAsset from "@/assets/ramky-logo-transparent.png.asset.json";
 import { ABOUT_SECTIONS } from "@/lib/about-sections";
-import { ESG_SECTIONS } from "@/lib/esg-sections";
 import { useSiteSettings } from "@/lib/site-settings.functions";
-import { menuOrder, orderSustainability } from "@/lib/site-settings";
+import { menuOrder } from "@/lib/site-settings";
 import { IR_CATEGORIES } from "@/lib/investor-relations";
 const logo = logoAsset.url;
 
@@ -29,7 +28,6 @@ export function SiteHeader() {
   const sustainabilityOnly = false;
   const settings = useSiteSettings();
   const o = (k: Parameters<typeof menuOrder>[1]) => menuOrder(settings.mainMenu, k);
-  const esgSections = orderSustainability(ESG_SECTIONS, settings.sustainabilityNav);
   const [open, setOpen] = useState(false);
   const [investorsOpen, setInvestorsOpen] = useState(false);
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
@@ -160,34 +158,15 @@ export function SiteHeader() {
               {item.label}
             </a>
           ))}
-          <HeaderDropdown
-            id="sustainability"
-            label="Sustainability"
-            active={activeDropdown}
-            onChange={setActiveDropdown}
+          <Link
+            to="/sustainability"
+            target="_blank"
+            rel="noopener noreferrer"
             style={o("sustainability")}
-            link={
-              <Link
-                to="/sustainability"
-                target="_blank" rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 font-display text-[0.82rem] font-semibold uppercase tracking-[0.09em] text-foreground/75 transition-colors hover:text-brand-blue"
-              >
-                Sustainability
-              </Link>
-            }
+            className="font-display text-[0.82rem] font-semibold uppercase tracking-[0.09em] text-foreground/75 transition-colors hover:text-brand-blue"
           >
-            {esgSections.map((section) => (
-              <Link
-                key={section.slug}
-                to="/esg/$slug"
-                target="_blank" rel="noopener noreferrer"
-                params={{ slug: section.slug }}
-                className="block py-2 text-sm text-muted-foreground transition-colors hover:text-brand-orange"
-              >
-                {section.title}
-              </Link>
-            ))}
-          </HeaderDropdown>
+            Sustainability
+          </Link>
           <HeaderDropdown
             id="investors"
             label="Investors"
@@ -341,28 +320,16 @@ export function SiteHeader() {
                 {item.label}
               </a>
             ))}
-          <div style={o("sustainability")} className="border-b border-border bg-surface px-4 py-2">
-            <Link
-              to="/sustainability"
-              target="_blank" rel="noopener noreferrer"
-              onClick={() => setOpen(false)}
-              className="block py-2 font-display text-sm font-semibold uppercase tracking-[0.08em] text-foreground/80"
-            >
-              Sustainability
-            </Link>
-            {esgSections.map((section) => (
-              <Link
-                key={section.slug}
-                to="/esg/$slug"
-                target="_blank" rel="noopener noreferrer"
-                params={{ slug: section.slug }}
-                onClick={() => setOpen(false)}
-                className="block py-2 text-sm text-muted-foreground"
-              >
-                {section.title}
-              </Link>
-            ))}
-          </div>
+          <Link
+            to="/sustainability"
+            target="_blank"
+            rel="noopener noreferrer"
+            style={o("sustainability")}
+            onClick={() => setOpen(false)}
+            className="block border-b border-border py-3 font-display text-sm font-semibold uppercase tracking-[0.08em] text-foreground/80"
+          >
+            Sustainability
+          </Link>
           {!sustainabilityOnly && (
             <>
               <div style={o("management")} className="border-b border-border bg-surface px-4 py-2">
