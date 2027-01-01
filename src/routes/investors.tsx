@@ -42,6 +42,7 @@ export const Route = createFileRoute("/investors")({
 
 const fmt = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
 const selectCls = "h-10 w-full rounded-sm border border-border bg-background px-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-brand-blue/30";
+const menuSelectCls = "mt-2 h-11 w-full rounded-sm border border-border bg-background px-3 text-base text-foreground focus:outline-none focus:ring-2 focus:ring-brand-blue/30";
 
 function InvestorsPage() {
   const search = Route.useSearch();
@@ -67,17 +68,17 @@ function InvestorsPage() {
           <p className="mt-2 max-w-2xl text-sm text-muted-foreground">{category.summary}</p>
 
           {/* Mobile: two selects */}
-          <div className="mt-8 grid gap-3 sm:hidden">
+          <div className="mt-8 grid gap-4 sm:hidden">
             <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
               Category
-              <select className={`${selectCls} mt-1`} value={category.slug} onChange={(e) => go(e.target.value)}>
+              <select className={menuSelectCls} value={category.slug} onChange={(e) => go(e.target.value)}>
                 {IR_CATEGORIES.map((c) => <option key={c.slug} value={c.slug}>{c.label}</option>)}
               </select>
             </label>
             {category.subTabs.length > 1 && (
               <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                 Sub-category
-                <select className={`${selectCls} mt-1`} value={subTab.slug} onChange={(e) => go(category.slug, e.target.value)}>
+                <select className={menuSelectCls} value={subTab.slug} onChange={(e) => go(category.slug, e.target.value)}>
                   {category.subTabs.map((s) => <option key={s.slug} value={s.slug}>{s.label}</option>)}
                 </select>
               </label>
@@ -85,7 +86,7 @@ function InvestorsPage() {
             {subTab.children && (
               <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                 Meeting type
-                <select className={`${selectCls} mt-1`} value={leaf.slug} onChange={(e) => go(category.slug, subTab.slug, e.target.value)}>
+                <select className={menuSelectCls} value={leaf.slug} onChange={(e) => go(category.slug, subTab.slug, e.target.value)}>
                   {subTab.children.map((s) => <option key={s.slug} value={s.slug}>{s.label}</option>)}
                 </select>
               </label>
@@ -94,24 +95,24 @@ function InvestorsPage() {
 
           {/* Tablet/desktop: main tabs + contextual sub-tabs */}
           <div className="mt-8 hidden sm:block">
-            <div role="tablist" className="grid grid-cols-2 gap-1 border-b border-border lg:flex lg:flex-wrap">
+            <div role="tablist" className="grid grid-cols-2 gap-x-4 gap-y-2 border-b border-border lg:flex lg:flex-wrap lg:gap-x-6">
               {IR_CATEGORIES.map((c) => {
                 const active = c.slug === category.slug;
                 return (
                   <button key={c.slug} role="tab" aria-selected={active} onClick={() => go(c.slug)}
-                    className={`min-w-0 border-b-2 px-4 py-3 font-display text-sm font-semibold transition-colors ${active ? "border-brand-orange text-brand-blue" : "border-transparent text-muted-foreground hover:text-foreground"}`}>
+                    className={`min-w-0 border-b-2 px-4 py-3 font-display text-base leading-relaxed font-semibold transition-colors ${active ? "border-brand-orange text-brand-blue" : "border-transparent text-muted-foreground hover:text-foreground"}`}>
                     {c.label}
                   </button>
                 );
               })}
             </div>
             {category.subTabs.length > 1 && (
-              <div role="tablist" className="mt-4 flex flex-wrap gap-2">
+              <div role="tablist" className="mt-5 flex flex-wrap gap-3">
                 {category.subTabs.map((s) => {
                   const active = s.slug === subTab.slug;
                   return (
                     <button key={s.slug} role="tab" aria-selected={active} onClick={() => go(category.slug, s.slug)}
-                      className={`rounded-full border px-4 py-1.5 text-sm transition-colors ${active ? "border-brand-blue bg-brand-blue text-primary-foreground" : "border-border bg-background text-foreground/80 hover:border-brand-blue"}`}>
+                      className={`min-h-11 rounded-full border px-5 py-2 text-base leading-relaxed transition-colors ${active ? "border-brand-blue bg-brand-blue text-primary-foreground" : "border-border bg-background text-foreground/80 hover:border-brand-blue"}`}>
                       {s.label}
                     </button>
                   );
@@ -119,13 +120,13 @@ function InvestorsPage() {
               </div>
             )}
             {subTab.children && (
-              <div role="tablist" aria-label={subTab.label} className="mt-3 flex flex-wrap items-center gap-2 border-l-2 border-brand-orange pl-3">
+              <div role="tablist" aria-label={subTab.label} className="mt-4 flex flex-wrap items-center gap-3 border-l-2 border-brand-orange pl-4">
                 <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{subTab.label}:</span>
                 {subTab.children.map((s) => {
                   const active = s.slug === leaf.slug;
                   return (
                     <button key={s.slug} role="tab" aria-selected={active} onClick={() => go(category.slug, subTab.slug, s.slug)}
-                      className={`rounded-sm px-3 py-1 text-sm transition-colors ${active ? "bg-brand-orange/10 font-semibold text-brand-orange" : "text-foreground/75 hover:text-brand-blue"}`}>
+                      className={`min-h-11 rounded-sm px-4 py-2 text-base leading-relaxed transition-colors ${active ? "bg-brand-orange/10 font-semibold text-brand-orange" : "text-foreground/75 hover:text-brand-blue"}`}>
                       {s.label}
                     </button>
                   );
