@@ -55,7 +55,6 @@ export function SectionHeader({ section }: { section: "investors" | "sustainabil
             </HeaderDropdown>
           ) : <a key={item.id} href={item.href} className={linkClass} aria-current={location.pathname === item.href ? "page" : undefined}>{item.label}</a>)}
         </nav>
-        <a href="/" className="ml-4 hidden min-h-11 shrink-0 items-center text-sm font-semibold text-brand-blue xl:flex">Main website</a>
         <Button variant="ghost" size="icon" className="ml-auto xl:hidden" aria-label={open ? "Close section menu" : "Open section menu"} aria-expanded={open} aria-controls="section-navigation" onClick={() => setOpen(!open)}>
           {open ? <X /> : <Menu />}
         </Button>
@@ -65,7 +64,6 @@ export function SectionHeader({ section }: { section: "investors" | "sustainabil
           <a href={item.href} className={linkClass}>{item.label}</a>
           {item.children.map((child) => <a key={child.href} href={child.href} className="flex min-h-11 items-center py-1 pl-4 text-base leading-relaxed text-muted-foreground">{child.label}</a>)}
         </div>)}
-        <a href="/" className={linkClass}>Main website</a>
       </nav>}
       <div className="h-[3px] bg-gradient-to-r from-brand-orange via-brand-green to-brand-blue" />
     </header>
